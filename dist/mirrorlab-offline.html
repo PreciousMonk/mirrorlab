@@ -1,0 +1,3611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MIRRORLAB — Offline Behavioral Self-Discovery Lab</title>
+  <style>
+:root {
+  --bg: #0c0f14;
+  --surface: #131822;
+  --surface-alt: #1b2230;
+  --border: #263042;
+  --border-strong: #374661;
+  --text: #f1efe9;
+  --text-muted: #9aa8bf;
+  --text-dim: #697790;
+  --teal: #2dd4bf;
+  --amber: #f59e0b;
+  --coral: #fb7185;
+  --violet: #a78bfa;
+  --font-sans: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Cascadia Code', 'Consolas', 'Courier New', monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 18% 0%, rgba(45, 212, 191, 0.08), transparent 42%),
+    radial-gradient(circle at 86% 12%, rgba(245, 158, 11, 0.06), transparent 36%);
+  color: var(--text);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+}
+
+button, select {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+button:focus-visible, select:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+.app-wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: max(18px, env(safe-area-inset-top)) 20px max(48px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 16px;
+  background: rgba(19, 24, 34, 0.92);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.brand-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+}
+
+.brand-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgba(45, 212, 191, 0.16);
+  border: 1px solid var(--teal);
+  color: var(--teal);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 13px;
+}
+
+.brand-name {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+.brand-tag {
+  font-size: 10px;
+  font-family: var(--font-mono);
+  color: var(--text-dim);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.nav-pill {
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.nav-pill:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.nav-pill.active {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+
+/* Buttons */
+.btn-primary {
+  padding: 12px 18px;
+  min-height: 48px;
+  border-radius: 10px;
+  background: var(--teal);
+  color: #081214;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.03em;
+  transition: transform 0.1s, opacity 0.15s;
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  opacity: 0.94;
+}
+
+.btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  padding: 12px 18px;
+  min-height: 48px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-weight: 700;
+  font-size: 13px;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--teal);
+}
+
+.btn-secondary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-danger {
+  padding: 12px 18px;
+  min-height: 48px;
+  border-radius: 10px;
+  border: 1px solid rgba(251, 113, 133, 0.55);
+  background: rgba(251, 113, 133, 0.12);
+  color: var(--coral);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.btn-danger:hover {
+  background: rgba(251, 113, 133, 0.22);
+}
+
+/* Home */
+.hero-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.hero-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--teal);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.hero-title {
+  margin: 0;
+  font-size: clamp(26px, 4vw, 38px);
+  line-height: 1.16;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.hero-sub {
+  margin: 0;
+  max-width: 68ch;
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.mood-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mood-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  margin-right: 4px;
+}
+
+.mood-chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.mood-chip.selected {
+  border-color: var(--teal);
+  color: var(--teal);
+  background: rgba(45, 212, 191, 0.12);
+}
+
+.hero-ctas {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.exp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 860px) {
+  .exp-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .exp-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.exp-hub-card {
+  text-align: left;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.exp-hub-card:hover {
+  border-color: var(--teal);
+  transform: translateY(-2px);
+}
+
+.exp-hub-card.done {
+  border-color: rgba(45, 212, 191, 0.45);
+}
+
+.exp-hub-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--teal);
+}
+
+.exp-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.exp-done-dot {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--teal);
+  background: rgba(45, 212, 191, 0.14);
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.exp-hub-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.exp-hub-sub {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Experiment Stage */
+.stage-shell {
+  max-width: 780px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.stepper {
+  display: flex;
+  gap: 6px;
+}
+
+.step-seg {
+  flex: 1;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+.step-seg.done {
+  background: var(--teal);
+  border-color: var(--teal);
+}
+
+.step-seg.current {
+  background: var(--amber);
+  border-color: var(--amber);
+}
+
+.stage-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.stage-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.stage-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.stage-brief {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.exp-metrics-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.val-teal { color: var(--teal); }
+.val-amber { color: var(--amber); }
+.val-coral { color: var(--coral); }
+
+.balloon-stage {
+  min-height: 240px;
+  border-radius: 12px;
+  background: #090c11;
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  user-select: none;
+}
+
+.balloon-svg {
+  width: 200px;
+  height: 210px;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pop-shake {
+  animation: mlShake 0.32s ease;
+}
+
+@keyframes mlShake {
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+.tension-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tension-label, .progress-bar-label {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.tension-track {
+  height: 8px;
+  border-radius: 999px;
+  background: #090c11;
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.tension-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.exp-btn-row {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.kbd-inline {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid currentColor;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  opacity: 0.85;
+}
+
+/* Vaults */
+.vault-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 520px) {
+  .vault-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.vault-card {
+  text-align: left;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-alt);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 0.14s, transform 0.12s;
+}
+
+.vault-card:hover {
+  border-color: var(--teal);
+  transform: translateY(-2px);
+}
+
+.vault-card.pulse-hi {
+  border-color: var(--teal);
+  box-shadow: 0 0 18px rgba(45, 212, 191, 0.22);
+}
+
+.vault-card.pulse-lo {
+  border-color: var(--coral);
+}
+
+.vault-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vault-key {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.vault-name {
+  font-weight: 800;
+  font-size: 15px;
+}
+
+.vault-last {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.vault-hist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-height: 22px;
+}
+
+.hist-pill {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #0c0f14;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.hist-pill.hi { color: var(--teal); border-color: rgba(45, 212, 191, 0.4); }
+.hist-pill.lo { color: var(--coral); border-color: rgba(251, 113, 133, 0.4); }
+
+.muted-small {
+  font-size: 11px;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+}
+
+.exp-hint {
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+/* Scenario Cards (Sunk Cost, Trust, TimeCapsule) */
+.scenario-card {
+  padding: 18px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.scenario-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.scenario-title {
+  margin: 2px 0 0;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.odds-pill {
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  border: 1px solid currentColor;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.scenario-note {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.scenario-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 520px) {
+  .scenario-stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+.mini-stat {
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.mini-stat strong {
+  font-size: 16px;
+  color: var(--text);
+}
+
+.exp-card-center {
+  text-align: center;
+  padding: 26px 16px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.badge-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.tag-teal { color: var(--teal); background: rgba(45, 212, 191, 0.14); border: 1px solid rgba(45, 212, 191, 0.4); }
+.tag-amber { color: var(--amber); background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.4); }
+.tag-coral { color: var(--coral); background: rgba(251, 113, 133, 0.14); border: 1px solid rgba(251, 113, 133, 0.4); }
+
+.exp-stage-title {
+  margin: 0;
+  font-size: 20px;
+}
+
+.exp-body-copy {
+  margin: 0;
+  max-width: 52ch;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.payoff-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.round-history {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.round-chip {
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.split-bar {
+  display: flex;
+  height: 36px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.split-you {
+  background: rgba(45, 212, 191, 0.25);
+  color: var(--teal);
+  display: grid;
+  place-items: center;
+  min-width: 68px;
+}
+
+.split-them {
+  background: rgba(251, 113, 133, 0.22);
+  color: var(--coral);
+  display: grid;
+  place-items: center;
+}
+
+/* Signal Brake */
+.signal-stage {
+  min-height: 230px;
+  border-radius: 14px;
+  background: #080a0f;
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  user-select: none;
+}
+
+.signal-thumb-pad {
+  width: 100%;
+  min-height: 84px;
+  border-radius: 14px;
+  border: 2px solid var(--border-strong);
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: transform 0.08s ease, border-color 0.12s ease, box-shadow 0.12s ease, color 0.12s ease;
+}
+
+.signal-thumb-pad.live {
+  border-color: rgba(45, 212, 191, 0.72);
+  color: var(--teal);
+  box-shadow: 0 0 22px rgba(45, 212, 191, 0.18);
+}
+
+.signal-thumb-pad:active {
+  transform: scale(0.98);
+  background: rgba(45, 212, 191, 0.18);
+}
+
+.signal-ready {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.signal-rule-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.rule-pill {
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  border: 1px solid currentColor;
+}
+
+.go-green { color: #22c55e; }
+.go-cyan { color: #38bdf8; }
+.nogo-red { color: #f43f5e; }
+
+.signal-fixation {
+  font-family: var(--font-mono);
+  font-size: 36px;
+  color: var(--text-dim);
+}
+
+.signal-word {
+  font-size: clamp(46px, 9vw, 72px);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  padding: 18px 34px;
+  border-radius: 14px;
+  border: 1px solid #1e2636;
+  background: rgba(19, 24, 34, 0.65);
+}
+
+.signal-feedback {
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+/* Time Capsule */
+.choice-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 520px) {
+  .choice-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+.choice-tile {
+  padding: 20px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  transition: border-color 0.15s, transform 0.12s;
+}
+
+.choice-tile:hover {
+  border-color: var(--teal);
+  transform: translateY(-2px);
+}
+
+.choice-tile.highlight {
+  border-color: rgba(45, 212, 191, 0.48);
+}
+
+.choice-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 0.08em;
+}
+
+.choice-big {
+  font-size: 30px;
+  font-weight: 900;
+}
+
+/* Blueprint */
+.blueprint-hero {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 22px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 20px;
+  align-items: center;
+}
+
+@media (max-width: 860px) {
+  .blueprint-hero {
+    grid-template-columns: 1fr;
+  }
+}
+
+.radar-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.radar-svg {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+}
+
+.radar-legend {
+  display: flex;
+  gap: 14px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.legend-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+
+.panel-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.panel-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--teal);
+}
+
+.spectrum-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.spectrum-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.spectrum-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.unmeasured {
+  font-weight: 400;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.spectrum-score {
+  font-family: var(--font-mono);
+  color: var(--teal);
+}
+
+.axis-delta {
+  font-size: 11px;
+  margin-left: 4px;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.axis-delta.up { color: var(--teal); background: rgba(45, 212, 191, 0.14); }
+.axis-delta.down { color: var(--amber); background: rgba(245, 158, 11, 0.14); }
+
+.spectrum-track {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: #090c11;
+  border: 1px solid var(--border);
+}
+
+.spectrum-mid {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--border-strong);
+}
+
+.spectrum-dot {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--teal);
+  border: 2px solid #0c0f14;
+  transform: translate(-50%, -50%);
+}
+
+.spectrum-compare-dot {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--amber);
+  transform: translate(-50%, -50%);
+  opacity: 0.9;
+}
+
+.spectrum-poles {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.spectrum-summary {
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 720px) {
+  .two-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+.clean-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.obs-item {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  border-left: 3px solid var(--teal);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.obs-item strong {
+  color: var(--text);
+}
+
+.reflect-item {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(167, 139, 250, 0.08);
+  border: 1px solid rgba(167, 139, 250, 0.28);
+  font-size: 14px;
+  color: var(--text);
+}
+
+.compare-select {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-size: 12px;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.history-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--teal);
+  color: var(--teal);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  z-index: 60;
+}
+
+.hidden {
+  display: none !important;
+}
+
+</style>
+</head>
+<body>
+  <div class="app-wrap" id="app-root"></div>
+  <script>
+(() => {
+'use strict';
+
+// --- src/engine/experiments.js ---
+function mlClamp(val, min, max) {
+  if (!Number.isFinite(val)) return min;
+  return Math.max(min, Math.min(max, val));
+}
+function mlMean(arr) {
+  if (!Array.isArray(arr) || arr.length === 0) return 0;
+  let sum = 0;
+  for (let i = 0; i < arr.length; i += 1) sum += arr[i];
+  return sum / arr.length;
+}
+function mlMedian(arr) {
+  if (!Array.isArray(arr) || arr.length === 0) return 0;
+  const sorted = [...arr].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
+}
+function mlRound(val, digits = 0) {
+  const factor = Math.pow(10, digits);
+  return Math.round(val * factor) / factor;
+}
+function mlShuffle(arr, rng = Math.random) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+const MOOD_TAGS = ['Calm', 'Curious', 'Focused', 'Tired', 'Restless', 'Stressed'];
+const EXPERIMENTS = [
+  {
+    id: 'balloon',
+    num: '01',
+    title: 'Pressure Balloon',
+    subtitle: 'Reward vs. rupture across 8 balloons',
+    duration: '~45s',
+    briefing: 'Each pump adds $10 to a temporary pot. Cash out anytime to bank it, or risk one more pump before it pops.',
+  },
+  {
+    id: 'bandit',
+    num: '02',
+    title: 'Shifting Vaults',
+    subtitle: '18 pulls across 4 opaque reward vaults',
+    duration: '~50s',
+    briefing: 'Pick a vault each turn to collect its payout. Maximize your total across 18 turns — rules are not guaranteed to stay fixed.',
+  },
+  {
+    id: 'sunkcost',
+    num: '03',
+    title: 'Funding Table',
+    subtitle: '4 multi-stage project commitments',
+    duration: '~55s',
+    briefing: 'Evaluate each stage as new information arrives. Fund the next stage or walk away and recover the listed salvage value.',
+  },
+  {
+    id: 'trust',
+    num: '04',
+    title: 'Reciprocity Table',
+    subtitle: 'Repeated splits & 2 ultimatum offers',
+    duration: '~60s',
+    briefing: 'Play 4 rounds each with two different partners, then respond to two take-it-or-leave-it split proposals.',
+  },
+  {
+    id: 'signal',
+    num: '05',
+    title: 'Signal Brake',
+    subtitle: '24 fast color-vs-word reaction trials',
+    duration: '~40s',
+    briefing: 'Ignore the written word and watch only the INK color. Press Space on GREEN or CYAN ink. Hold back on RED ink.',
+  },
+  {
+    id: 'timecapsule',
+    num: '06',
+    title: 'Wait & Mystery',
+    subtitle: 'Real-time waits & unknown-odds urns',
+    duration: '~65s',
+    briefing: 'Decide between smaller instant payouts and larger delayed ones (real countdowns), then pick between known 50% and unknown urns.',
+  },
+];
+
+// 1. Pressure Balloon (BART-inspired)
+function createBalloonDeck(rng = Math.random) {
+  const ranges = [
+    [4, 6],
+    [4, 6],
+    [7, 9],
+    [7, 9],
+    [8, 10],
+    [10, 12],
+    [11, 13],
+    [12, 14],
+  ];
+  const balloons = ranges.map(([min, max], idx) => {
+    const breakPoint = min + Math.floor(rng() * (max - min + 1));
+    return {
+      id: idx + 1,
+      breakPoint,
+      valuePerPump: 10,
+      maxVisualPumps: 15,
+    };
+  });
+  return mlShuffle(balloons, rng);
+}
+
+// 2. Shifting Vaults (4-armed non-stationary bandit)
+function createBanditConfig(rng = Math.random) {
+  const roles = mlShuffle(['steadyHigh', 'volatile', 'medium', 'low'], rng);
+  const profiles = {
+    steadyHigh: { preMean: 68, preSpread: 10, postMean: 24, postSpread: 10 },
+    volatile: { preMean: 58, preSpread: 34, postMean: 56, postSpread: 34 },
+    medium: { preMean: 46, preSpread: 12, postMean: 48, postSpread: 12 },
+    low: { preMean: 28, preSpread: 10, postMean: 78, postSpread: 10 },
+  };
+  const labels = ['Vault A', 'Vault B', 'Vault C', 'Vault D'];
+  const vaults = roles.map((role, idx) => ({
+    index: idx,
+    label: labels[idx],
+    role,
+    ...profiles[role],
+  }));
+  return {
+    totalTurns: 18,
+    shiftTurn: 11,
+    vaults,
+  };
+}
+function rollBanditPayout(config, vaultIndex, turn, rng = Math.random) {
+  const vault = config.vaults[vaultIndex] || config.vaults[0];
+  const isPost = turn >= config.shiftTurn;
+  const mean = isPost ? vault.postMean : vault.preMean;
+  const spread = isPost ? vault.postSpread : vault.preSpread;
+  // Approximate bell-like noise from average of two uniforms
+  const noise = ((rng() + rng()) - 1) * spread;
+  return Math.round(mlClamp(mean + noise, 5, 115));
+}
+
+// 3. Funding Table (Sunk-Cost vs Healthy Positive-EV projects)
+function createSunkCostScenarios() {
+  return [
+    {
+      id: 'solar-grid',
+      title: 'Neighborhood Microgrid',
+      kind: 'TRAP',
+      finalReward: 300,
+      stages: [
+        { stage: 1, label: 'Feasibility Survey', cost: 40, progressPct: 25, winChance: 72, salvageValue: 0, note: 'Initial site readings look solid.' },
+        { stage: 2, label: 'Pilot Inverters', cost: 50, progressPct: 50, winChance: 64, salvageValue: 20, note: 'Permits delayed slightly, demand steady.' },
+        { stage: 3, label: 'Substation Trenching', cost: 70, progressPct: 75, winChance: 18, salvageValue: 35, note: 'Soil audit found bedrock cracks. Completion odds dropped sharply to 18% (EV $54 vs $70 cost + $35 salvage).' },
+        { stage: 4, label: 'Emergency Reinforcement', cost: 80, progressPct: 92, winChance: 16, salvageValue: 25, note: 'Secondary fault detected. Expected remaining payout ($48) is far below cost + salvage.' },
+      ],
+    },
+    {
+      id: 'route-app',
+      title: 'Transit Routing Engine',
+      kind: 'HEALTHY',
+      finalReward: 260,
+      stages: [
+        { stage: 1, label: 'GTFS Data Ingest', cost: 35, progressPct: 30, winChance: 76, salvageValue: 0, note: 'City feeds are clean and documented.' },
+        { stage: 2, label: 'Beta Commuter Test', cost: 45, progressPct: 62, winChance: 80, salvageValue: 15, note: 'Early riders cut commute errors by 19%.' },
+        { stage: 3, label: 'Live Launch Rollout', cost: 50, progressPct: 88, winChance: 86, salvageValue: 20, note: 'Strong positive return: 86% chance to capture $260 for $50 remaining.' },
+      ],
+    },
+    {
+      id: 'audio-synth',
+      title: 'Compact Field Synth',
+      kind: 'TRAP',
+      finalReward: 280,
+      stages: [
+        { stage: 1, label: 'Circuit Prototype', cost: 45, progressPct: 28, winChance: 70, salvageValue: 0, note: 'Analog oscillators test warm and clean.' },
+        { stage: 2, label: 'Enclosure Tooling', cost: 60, progressPct: 58, winChance: 60, salvageValue: 25, note: 'Aluminum supplier raised minimum batch size.' },
+        { stage: 3, label: 'FCC Shielding Redo', cost: 75, progressPct: 78, winChance: 17, salvageValue: 40, note: 'Board fails interference limits. Only 17% chance to ship on time (EV $48 vs $75 cost + $40 salvage).' },
+        { stage: 4, label: 'Custom Redesign Sprint', cost: 85, progressPct: 90, winChance: 15, salvageValue: 30, note: 'Competitor launched cheaper clone. Remaining EV ($42) cannot justify $85 more.' },
+      ],
+    },
+    {
+      id: 'local-archive',
+      title: 'Offline Map Archive',
+      kind: 'HEALTHY',
+      finalReward: 250,
+      stages: [
+        { stage: 1, label: 'Compression Benchmark', cost: 30, progressPct: 33, winChance: 78, salvageValue: 0, note: 'Vector tiles shrink 42% below target.' },
+        { stage: 2, label: 'Search Indexer', cost: 40, progressPct: 67, winChance: 82, salvageValue: 15, note: 'Instant lookup works on low-end laptops.' },
+        { stage: 3, label: 'Installer Packaging', cost: 45, progressPct: 90, winChance: 88, salvageValue: 20, note: 'Expected value ($220) strongly exceeds final $45 cost.' },
+      ],
+    },
+  ];
+}
+
+// 4. Reciprocity Table (Trust + Ultimatum)
+function createTrustConfig() {
+  return {
+    partners: [
+      { id: 'reciprocator', name: 'Partner I', desc: '4-round exchange · payoff depends on both choices', rounds: 4 },
+      { id: 'opportunist', name: 'Partner II', desc: '4-round exchange · payoff depends on both choices', rounds: 4 },
+    ],
+    ultimatums: [
+      { id: 'u-low', pot: 100, playerOffer: 20, partnerKeep: 80, label: 'Proposal A: $20 for you / $80 for partner' },
+      { id: 'u-mid', pot: 100, playerOffer: 35, partnerKeep: 65, label: 'Proposal B: $35 for you / $65 for partner' },
+    ],
+  };
+}
+function getPartnerMove(partnerId, roundIdx, playerHistoryForPartner = []) {
+  // roundIdx is 0-based
+  if (partnerId === 'reciprocator') {
+    if (roundIdx === 0) return 'COOPERATE';
+    return playerHistoryForPartner[roundIdx - 1] || 'COOPERATE';
+  }
+  // Opportunist: cooperates R1-R2, defects R3 to test boundaries, cooperates R4 only if player retaliated on R3
+  if (roundIdx <= 1) return 'COOPERATE';
+  if (roundIdx === 2) return 'DEFECT';
+  return playerHistoryForPartner[2] === 'DEFECT' ? 'COOPERATE' : 'DEFECT';
+}
+function resolveTrustPayoff(playerAction, partnerAction) {
+  if (playerAction === 'COOPERATE' && partnerAction === 'COOPERATE') {
+    return { player: 40, partner: 40 };
+  }
+  if (playerAction === 'COOPERATE' && partnerAction === 'DEFECT') {
+    return { player: 5, partner: 65 };
+  }
+  if (playerAction === 'DEFECT' && partnerAction === 'COOPERATE') {
+    return { player: 65, partner: 5 };
+  }
+  return { player: 15, partner: 15 };
+}
+
+// 5. Signal Brake (Go/No-Go + Stroop interference)
+function createSignalDeck(rng = Math.random) {
+  // Build 16 GO trials (8 GREEN ink, 8 CYAN ink) and 8 NO-GO trials (RED ink)
+  const inkColors = {
+    GREEN: '#22c55e',
+    CYAN: '#38bdf8',
+    RED: '#f43f5e',
+  };
+  const makeTrial = (ink, word, isGo) => ({
+    ink,
+    inkHex: inkColors[ink],
+    word,
+    isGo,
+    congruent: word === ink,
+  });
+
+  // Deliberate mix of congruent & incongruent Stroop trials
+  const goPool = [
+    makeTrial('GREEN', 'GREEN', true),
+    makeTrial('GREEN', 'GREEN', true),
+    makeTrial('GREEN', 'GREEN', true),
+    makeTrial('GREEN', 'GREEN', true),
+    makeTrial('GREEN', 'RED', true),
+    makeTrial('GREEN', 'RED', true),
+    makeTrial('GREEN', 'CYAN', true),
+    makeTrial('GREEN', 'RED', true),
+    makeTrial('CYAN', 'CYAN', true),
+    makeTrial('CYAN', 'CYAN', true),
+    makeTrial('CYAN', 'CYAN', true),
+    makeTrial('CYAN', 'CYAN', true),
+    makeTrial('CYAN', 'RED', true),
+    makeTrial('CYAN', 'RED', true),
+    makeTrial('CYAN', 'GREEN', true),
+    makeTrial('CYAN', 'RED', true),
+  ];
+
+  const noGoPool = [
+    makeTrial('RED', 'RED', false),
+    makeTrial('RED', 'RED', false),
+    makeTrial('RED', 'RED', false),
+    makeTrial('RED', 'GREEN', false),
+    makeTrial('RED', 'GREEN', false),
+    makeTrial('RED', 'CYAN', false),
+    makeTrial('RED', 'CYAN', false),
+    makeTrial('RED', 'GREEN', false),
+  ];
+
+  const gos = mlShuffle(goPool, rng);
+  const noGos = mlShuffle(noGoPool, rng);
+
+  // Interleave with 2-4 GO runs before NO-GO traps to build motor momentum
+  const pattern = [
+    'G', 'G', 'G', 'N',
+    'G', 'G', 'N',
+    'G', 'G', 'G', 'N',
+    'G', 'N',
+    'G', 'G', 'G', 'N',
+    'G', 'G', 'N',
+    'G', 'N',
+    'G', 'N',
+  ];
+
+  let gi = 0;
+  let ni = 0;
+  return pattern.map((kind, idx) => {
+    const base = kind === 'G' ? gos[gi++] : noGos[ni++];
+    const itiMs = 420 + Math.floor(rng() * 260);
+    return {
+      trial: idx + 1,
+      ...base,
+      itiMs,
+      windowMs: 1150,
+    };
+  });
+}
+
+// 6. Wait & Mystery (Real-time Delay Discounting + Ellsberg Ambiguity)
+function createTimeCapsuleDeck() {
+  return {
+    delays: [
+      { id: 'd1', now: 35, later: 55, waitSec: 5, label: 'Short Wait' },
+      { id: 'd2', now: 40, later: 75, waitSec: 9, label: 'Medium Wait' },
+      { id: 'd3', now: 30, later: 70, waitSec: 12, label: 'High Gain Wait' },
+      { id: 'd4', now: 45, later: 95, waitSec: 15, label: 'Long Wait' },
+    ],
+    ambiguities: [
+      { id: 'a1', knownProb: 0.5, knownWin: 55, mysteryProb: 0.6, mysteryWin: 65, label: 'Urn Pair 1' },
+      { id: 'a2', knownProb: 0.5, knownWin: 55, mysteryProb: 0.4, mysteryWin: 65, label: 'Urn Pair 2' },
+      { id: 'a3', knownProb: 0.5, knownWin: 55, mysteryProb: 0.55, mysteryWin: 65, label: 'Urn Pair 3' },
+      { id: 'a4', knownProb: 0.5, knownWin: 55, mysteryProb: 0.45, mysteryWin: 65, label: 'Urn Pair 4' },
+    ],
+  };
+}
+
+// --- src/engine/profiler.js ---
+function scoreBalloon(trials = []) {
+  if (trials.length === 0) {
+    return {
+      adjustedPumps: 0,
+      meanPumps: 0,
+      burstRate: 0,
+      postBurstDelta: 0,
+      avgPumpMs: 0,
+      riskScore: 50,
+      lossSensitivity: 50,
+      totalBanked: 0,
+    };
+  }
+
+  const unpopped = trials.filter((t) => !t.popped);
+  const adjustedPumps = unpopped.length > 0
+    ? mlMean(unpopped.map((t) => t.pumps))
+    : mlMean(trials.map((t) => t.pumps));
+  const meanPumps = mlMean(trials.map((t) => t.pumps));
+  const burstRate = trials.filter((t) => t.popped).length / trials.length;
+  const totalBanked = trials.reduce((acc, t) => acc + (t.banked || 0), 0);
+
+  const postBurstPumps = [];
+  for (let i = 1; i < trials.length; i += 1) {
+    if (trials[i - 1].popped) postBurstPumps.push(trials[i].pumps);
+  }
+  const postBurstDelta = postBurstPumps.length > 0
+    ? mlMean(postBurstPumps) - meanPumps
+    : 0;
+
+  const allIntervals = trials.flatMap((t) => t.pumpIntervalsMs || []);
+  const avgPumpMs = allIntervals.length > 0 ? mlMean(allIntervals) : 0;
+
+  // Map ~1.5..11 adjusted pumps -> 10..95 risk score, nudged modestly by burst tolerance
+  const rawRisk = ((adjustedPumps - 1.5) / 9.5) * 80 + burstRate * 20;
+  const riskScore = Math.round(mlClamp(rawRisk, 5, 98));
+  const lossSensitivity = Math.round(mlClamp(50 - postBurstDelta * 14, 5, 98));
+
+  return {
+    adjustedPumps: mlRound(adjustedPumps, 2),
+    meanPumps: mlRound(meanPumps, 2),
+    burstRate: mlRound(burstRate, 2),
+    postBurstDelta: mlRound(postBurstDelta, 2),
+    avgPumpMs: Math.round(avgPumpMs),
+    riskScore,
+    lossSensitivity,
+    totalBanked,
+  };
+}
+function scoreBandit(trials = [], shiftTurn = 11) {
+  if (trials.length === 0) {
+    return {
+      uniqueVaultsFirst6: 0,
+      switchRate: 0,
+      switchAfterLowRate: 0,
+      postShiftAdaptationTurns: null,
+      totalPayout: 0,
+      exploreScore: 50,
+      adaptScore: 50,
+    };
+  }
+
+  const first6 = trials.slice(0, 6);
+  const uniqueVaultsFirst6 = new Set(first6.map((t) => t.vaultIndex)).size;
+  const totalPayout = trials.reduce((acc, t) => acc + (t.payout || 0), 0);
+
+  let switches = 0;
+  let lowTrials = 0;
+  let switchesAfterLow = 0;
+  for (let i = 1; i < trials.length; i += 1) {
+    const prev = trials[i - 1];
+    const curr = trials[i];
+    if (curr.vaultIndex !== prev.vaultIndex) switches += 1;
+    if (prev.payout < 40) {
+      lowTrials += 1;
+      if (curr.vaultIndex !== prev.vaultIndex) switchesAfterLow += 1;
+    }
+  }
+  const switchRate = trials.length > 1 ? switches / (trials.length - 1) : 0;
+  const switchAfterLowRate = lowTrials > 0 ? switchesAfterLow / lowTrials : 0.5;
+
+  // Post-shift adaptation: how many turns from shiftTurn onward until player switches away from the degraded steadyHigh vault (or chooses a non-degraded vault)
+  const postTrials = trials.filter((t) => t.turn >= shiftTurn);
+  let postShiftAdaptationTurns = null;
+  if (postTrials.length > 0) {
+    const degradedIdx = postTrials[0].degradedVaultIndex;
+    if (typeof degradedIdx === 'number') {
+      const idx = postTrials.findIndex((t) => t.vaultIndex !== degradedIdx);
+      postShiftAdaptationTurns = idx >= 0 ? idx : postTrials.length;
+    } else {
+      const firstChoice = postTrials[0].vaultIndex;
+      const idx = postTrials.findIndex((t) => t.vaultIndex !== firstChoice);
+      postShiftAdaptationTurns = idx >= 0 ? idx : postTrials.length;
+    }
+  }
+
+  const adaptComponent = postShiftAdaptationTurns === null
+    ? 50
+    : mlClamp(100 - postShiftAdaptationTurns * 14, 10, 100);
+  const breadthComponent = (uniqueVaultsFirst6 / 4) * 100;
+  const rawExplore = breadthComponent * 0.42 + switchRate * 100 * 0.30 + adaptComponent * 0.28;
+  const exploreScore = Math.round(mlClamp(rawExplore, 5, 98));
+
+  return {
+    uniqueVaultsFirst6,
+    switchRate: mlRound(switchRate, 2),
+    switchAfterLowRate: mlRound(switchAfterLowRate, 2),
+    postShiftAdaptationTurns,
+    totalPayout,
+    exploreScore,
+    adaptScore: Math.round(adaptComponent),
+  };
+}
+function scoreSunkCost(projectResults = []) {
+  if (projectResults.length === 0) {
+    return {
+      trapCutRate: 0,
+      healthyFinishRate: 0,
+      extraTrapStagesFunded: 0,
+      detachmentScore: 50,
+    };
+  }
+
+  const traps = projectResults.filter((p) => p.kind === 'TRAP');
+  const healthies = projectResults.filter((p) => p.kind === 'HEALTHY');
+
+  const trapsCut = traps.filter((p) => p.exitedAtTrap).length;
+  const trapCutRate = traps.length > 0 ? trapsCut / traps.length : 0.5;
+  const extraTrapStagesFunded = traps.reduce((acc, p) => acc + (p.extraTrapStagesFunded || 0), 0);
+
+  const healthyFinished = healthies.filter((p) => p.completed).length;
+  const healthyFinishRate = healthies.length > 0 ? healthyFinished / healthies.length : 0.5;
+
+  // Reward cutting traps cleanly and not over-funding negative-EV stages, while gently checking we didn't just abandon healthy positive-EV projects indiscriminately
+  const rawDetach = trapCutRate * 75 + (healthyFinishRate * 25) - extraTrapStagesFunded * 14;
+  const detachmentScore = Math.round(mlClamp(rawDetach, 5, 98));
+
+  return {
+    trapCutRate: mlRound(trapCutRate, 2),
+    healthyFinishRate: mlRound(healthyFinishRate, 2),
+    extraTrapStagesFunded,
+    detachmentScore,
+  };
+}
+function scoreTrust(trustRounds = [], ultimatumResults = []) {
+  if (trustRounds.length === 0 && ultimatumResults.length === 0) {
+    return {
+      openingTrustRate: 0.5,
+      coopRate: 0.5,
+      retaliationRate: 0.5,
+      forgivenessRate: 0.5,
+      unfairRejectRate: 0.5,
+      totalPlayerPayoff: 0,
+      trustScore: 50,
+      boundaryScore: 50,
+    };
+  }
+
+  const openings = trustRounds.filter((r) => r.roundIdx === 0);
+  const openingTrustRate = openings.length > 0
+    ? openings.filter((r) => r.playerAction === 'COOPERATE').length / openings.length
+    : 0.5;
+
+  const coopRate = trustRounds.length > 0
+    ? trustRounds.filter((r) => r.playerAction === 'COOPERATE').length / trustRounds.length
+    : 0.5;
+
+  // Retaliation: after partner defected in same partner sequence, did player defect next round?
+  let betrayalChances = 0;
+  let retaliations = 0;
+  let repairChances = 0;
+  let forgave = 0;
+  for (let i = 1; i < trustRounds.length; i += 1) {
+    const prev = trustRounds[i - 1];
+    const curr = trustRounds[i];
+    if (curr.partnerId !== prev.partnerId) continue;
+    if (prev.partnerAction === 'DEFECT') {
+      betrayalChances += 1;
+      if (curr.playerAction === 'DEFECT') retaliations += 1;
+    } else if (prev.partnerAction === 'COOPERATE' && prev.playerAction === 'DEFECT') {
+      repairChances += 1;
+      if (curr.playerAction === 'COOPERATE') forgave += 1;
+    }
+  }
+  const retaliationRate = betrayalChances > 0 ? retaliations / betrayalChances : 0;
+  const forgivenessRate = repairChances > 0 ? forgave / repairChances : coopRate;
+
+  const unfairRejects = ultimatumResults.filter((u) => u.accepted === false).length;
+  const unfairRejectRate = ultimatumResults.length > 0 ? unfairRejects / ultimatumResults.length : 0.5;
+
+  const totalPlayerPayoff = trustRounds.reduce((acc, r) => acc + (r.playerPayoff || 0), 0)
+    + ultimatumResults.reduce((acc, u) => acc + (u.playerPayoff || 0), 0);
+
+  const rawTrust = openingTrustRate * 38 + coopRate * 42 + forgivenessRate * 20;
+  const trustScore = Math.round(mlClamp(rawTrust, 5, 98));
+  const boundaryScore = Math.round(mlClamp(retaliationRate * 50 + unfairRejectRate * 50, 5, 98));
+
+  return {
+    openingTrustRate: mlRound(openingTrustRate, 2),
+    coopRate: mlRound(coopRate, 2),
+    retaliationRate: mlRound(retaliationRate, 2),
+    forgivenessRate: mlRound(forgivenessRate, 2),
+    unfairRejectRate: mlRound(unfairRejectRate, 2),
+    totalPlayerPayoff,
+    trustScore,
+    boundaryScore,
+  };
+}
+function scoreSignal(trials = []) {
+  if (trials.length === 0) {
+    return {
+      goAccuracy: 0,
+      noGoImpulseControl: 0,
+      medianGoMs: 0,
+      stroopInterferenceMs: 0,
+      postErrorSlowingMs: 0,
+      disciplineScore: 50,
+    };
+  }
+
+  const goTrials = trials.filter((t) => t.isGo);
+  const noGoTrials = trials.filter((t) => !t.isGo);
+
+  const goHits = goTrials.filter((t) => t.responded);
+  const goAccuracy = goTrials.length > 0 ? goHits.length / goTrials.length : 0;
+
+  const noGoErrors = noGoTrials.filter((t) => t.responded);
+  const noGoImpulseControl = noGoTrials.length > 0
+    ? 1 - noGoErrors.length / noGoTrials.length
+    : 1;
+
+  const validGoRts = goHits.map((t) => t.rtMs).filter((v) => typeof v === 'number' && v > 0);
+  const medianGoMs = validGoRts.length > 0 ? mlMedian(validGoRts) : 0;
+
+  const congruentRts = goHits.filter((t) => t.congruent && t.rtMs > 0).map((t) => t.rtMs);
+  const incongruentRts = goHits.filter((t) => !t.congruent && t.rtMs > 0).map((t) => t.rtMs);
+  const stroopInterferenceMs = (congruentRts.length > 0 && incongruentRts.length > 0)
+    ? mlMean(incongruentRts) - mlMean(congruentRts)
+    : 0;
+
+  const postErrorRts = [];
+  const normalRts = [];
+  for (let i = 0; i < trials.length; i += 1) {
+    const t = trials[i];
+    if (!t.isGo || !t.responded || !(t.rtMs > 0)) continue;
+    if (i > 0 && trials[i - 1].isError) postErrorRts.push(t.rtMs);
+    else normalRts.push(t.rtMs);
+  }
+  const postErrorSlowingMs = (postErrorRts.length > 0 && normalRts.length > 0)
+    ? mlMean(postErrorRts) - mlMean(normalRts)
+    : 0;
+
+  // High impulse control (braking on RED) + accurate GO responses + low Stroop penalty
+  const stroopPenalty = mlClamp(Math.max(0, stroopInterferenceMs) / 20, 0, 12);
+  const rawDiscipline = noGoImpulseControl * 64 + goAccuracy * 36 - stroopPenalty;
+  const disciplineScore = Math.round(mlClamp(rawDiscipline, 5, 98));
+
+  return {
+    goAccuracy: mlRound(goAccuracy, 2),
+    noGoImpulseControl: mlRound(noGoImpulseControl, 2),
+    medianGoMs: Math.round(medianGoMs),
+    stroopInterferenceMs: Math.round(stroopInterferenceMs),
+    postErrorSlowingMs: Math.round(postErrorSlowingMs),
+    disciplineScore,
+  };
+}
+function scoreTimeCapsule(delayResults = [], ambiguityResults = []) {
+  const patienceCompleted = delayResults.filter((d) => d.choseLater && !d.bailedOut).length;
+  const bailoutCount = delayResults.filter((d) => d.bailedOut).length;
+  const patienceRate = delayResults.length > 0 ? patienceCompleted / delayResults.length : 0.5;
+
+  const mysteryCount = ambiguityResults.filter((a) => a.choseMystery).length;
+  const ambiguityRate = ambiguityResults.length > 0 ? mysteryCount / ambiguityResults.length : 0.5;
+
+  const totalEarned = delayResults.reduce((acc, d) => acc + (d.payout || 0), 0)
+    + ambiguityResults.reduce((acc, a) => acc + (a.payout || 0), 0);
+
+  const rawHorizon = patienceRate * 58 + ambiguityRate * 42 - bailoutCount * 6;
+  const horizonScore = Math.round(mlClamp(rawHorizon, 5, 98));
+
+  return {
+    patienceRate: mlRound(patienceRate, 2),
+    bailoutCount,
+    ambiguityRate: mlRound(ambiguityRate, 2),
+    totalEarned,
+    horizonScore,
+  };
+}
+
+function classifyArchetype(axesMap) {
+  const sorted = Object.values(axesMap).sort((a, b) => Math.abs(b.score - 50) - Math.abs(a.score - 50));
+  const top = sorted[0];
+  const second = sorted[1];
+
+  const hi = (id) => (axesMap[id]?.score ?? 50) >= 60;
+  const lo = (id) => (axesMap[id]?.score ?? 50) <= 40;
+
+  if (hi('risk') && hi('explore')) {
+    return { title: 'Calculated Pioneer', tagline: 'You test unknown territory willingly and adjust quickly when the rules shift.' };
+  }
+  if (hi('detachment') && hi('discipline')) {
+    return { title: 'Cold-Eyed Architect', tagline: 'You separate past effort from future odds and keep motor impulses tightly leashed.' };
+  }
+  if (lo('risk') && hi('horizon')) {
+    return { title: 'Patient Preservator', tagline: 'You guard against preventable drops yet gladly wait for stronger future payoffs.' };
+  }
+  if (hi('trust') && hi('detachment')) {
+    return { title: 'Pragmatic Collaborator', tagline: 'You extend goodwill early, but you cut dead ends without sentimentality.' };
+  }
+  if (lo('detachment') && hi('trust')) {
+    return { title: 'Steadfast Loyalist', tagline: 'You stay committed to people and plans — sometimes past the point where odds turn.' };
+  }
+  if (hi('risk') && lo('discipline')) {
+    return { title: 'Instinctive Sprinter', tagline: 'You lean into momentum and reward fast, occasionally outrunning your own brake pedal.' };
+  }
+  if (lo('trust') && hi('explore')) {
+    return { title: 'Independent Tactician', tagline: 'You prefer sampling systems yourself over relying on another party’s goodwill.' };
+  }
+  if (top && Math.abs(top.score - 50) >= 12) {
+    const pole = top.score >= 50 ? top.highPole : top.lowPole;
+    const secondPole = second && Math.abs(second.score - 50) >= 10
+      ? ` × ${second.score >= 50 ? second.highPole : second.lowPole}`
+      : '';
+    return {
+      title: `Balanced ${pole.split(' ').slice(-1)[0]}`,
+      tagline: `Your clearest behavioral tilt is ${pole}${secondPole}, while most other axes stay adaptable.`,
+    };
+  }
+  return {
+    title: 'Adaptive Generalist',
+    tagline: 'You stayed near the center across multiple experiments, flexing strategies with the task.',
+  };
+}
+function buildBlueprint(experimentData = {}, moodTag = 'Calm') {
+  const b = experimentData.balloon ? scoreBalloon(experimentData.balloon.trials) : null;
+  const bn = experimentData.bandit ? scoreBandit(experimentData.bandit.trials, experimentData.bandit.shiftTurn) : null;
+  const sc = experimentData.sunkcost ? scoreSunkCost(experimentData.sunkcost.projects) : null;
+  const tr = experimentData.trust ? scoreTrust(experimentData.trust.rounds, experimentData.trust.ultimatums) : null;
+  const sg = experimentData.signal ? scoreSignal(experimentData.signal.trials) : null;
+  const tc = experimentData.timecapsule ? scoreTimeCapsule(experimentData.timecapsule.delays, experimentData.timecapsule.ambiguities) : null;
+
+  const axes = [
+    {
+      id: 'risk',
+      label: 'Risk Appetite',
+      lowPole: 'Cautious Preservation',
+      highPole: 'Bold Risk-Taking',
+      score: b ? b.riskScore : 50,
+      measured: Boolean(b),
+      summary: b
+        ? `${b.adjustedPumps} avg safe pumps · ${Math.round(b.burstRate * 100)}% pop rate`
+        : 'Not yet measured',
+    },
+    {
+      id: 'explore',
+      label: 'Exploration',
+      lowPole: 'Steady Optimizer',
+      highPole: 'Curious Explorer',
+      score: bn ? bn.exploreScore : 50,
+      measured: Boolean(bn),
+      summary: bn
+        ? `${bn.uniqueVaultsFirst6}/4 vaults sampled early · ${bn.postShiftAdaptationTurns ?? '—'}t shift lag`
+        : 'Not yet measured',
+    },
+    {
+      id: 'detachment',
+      label: 'Loss Detachment',
+      lowPole: 'Committed Finisher',
+      highPole: 'Clean Cutter',
+      score: sc ? sc.detachmentScore : 50,
+      measured: Boolean(sc),
+      summary: sc
+        ? `${Math.round(sc.trapCutRate * 100)}% traps exited · ${Math.round(sc.healthyFinishRate * 100)}% healthy finished`
+        : 'Not yet measured',
+    },
+    {
+      id: 'trust',
+      label: 'Cooperative Trust',
+      lowPole: 'Guarded Strategist',
+      highPole: 'High-Trust Partner',
+      score: tr ? tr.trustScore : 50,
+      measured: Boolean(tr),
+      summary: tr
+        ? `${Math.round(tr.openingTrustRate * 100)}% opening trust · ${Math.round(tr.unfairRejectRate * 100)}% unfair reject`
+        : 'Not yet measured',
+    },
+    {
+      id: 'discipline',
+      label: 'Impulse Control',
+      lowPole: 'Rapid Instinct',
+      highPole: 'Deliberate Brake',
+      score: sg ? sg.disciplineScore : 50,
+      measured: Boolean(sg),
+      summary: sg
+        ? `${Math.round(sg.noGoImpulseControl * 100)}% red-light stops · ${sg.medianGoMs}ms median`
+        : 'Not yet measured',
+    },
+    {
+      id: 'horizon',
+      label: 'Horizon & Odds',
+      lowPole: 'Immediate Certainty',
+      highPole: 'Long-Horizon Comfort',
+      score: tc ? tc.horizonScore : 50,
+      measured: Boolean(tc),
+      summary: tc
+        ? `${Math.round(tc.patienceRate * 100)}% waits held · ${Math.round(tc.ambiguityRate * 100)}% mystery urns`
+        : 'Not yet measured',
+    },
+  ];
+
+  const axesMap = {};
+  for (const ax of axes) axesMap[ax.id] = ax;
+
+  const archetype = classifyArchetype(axesMap);
+
+  // Data-backed observations (1 per completed experiment)
+  const observations = [];
+  if (b) {
+    const reboundText = b.postBurstDelta <= -0.8
+      ? `After a pop, you pulled back by ${Math.abs(b.postBurstDelta).toFixed(1)} pumps (strong loss sensitivity).`
+      : b.postBurstDelta >= 0.8
+        ? `After a pop, you pumped ${b.postBurstDelta.toFixed(1)} times MORE on the next balloon (chasing recovery).`
+        : 'A pop barely shifted your pacing on the next balloon.';
+    observations.push({
+      expId: 'balloon',
+      title: 'Pressure Balloon',
+      text: `You averaged ${b.adjustedPumps} pumps on cashed-out balloons and popped ${Math.round(b.burstRate * 100)}% of them, banking $${b.totalBanked}. ${reboundText}`,
+    });
+  }
+  if (bn) {
+    const shiftText = bn.postShiftAdaptationTurns === 0
+      ? 'When payouts shifted on Turn 11, you left the degraded vault immediately.'
+      : bn.postShiftAdaptationTurns === 1
+        ? 'When payouts shifted on Turn 11, you spotted the drop and moved within 1 turn.'
+        : `When payouts shifted on Turn 11, it took ${bn.postShiftAdaptationTurns} turns before you moved off the degraded vault.`;
+    observations.push({
+      expId: 'bandit',
+      title: 'Shifting Vaults',
+      text: `In the first 6 turns you sampled ${bn.uniqueVaultsFirst6} of 4 vaults (overall switch rate ${Math.round(bn.switchRate * 100)}%). ${shiftText}`,
+    });
+  }
+  if (sc) {
+    observations.push({
+      expId: 'sunkcost',
+      title: 'Funding Table',
+      text: `You walked away from ${Math.round(sc.trapCutRate * 100)}% of failing sunk-cost traps (${sc.extraTrapStagesFunded} extra negative-EV stages funded) and finished ${Math.round(sc.healthyFinishRate * 100)}% of healthy projects.`,
+    });
+  }
+  if (tr) {
+    observations.push({
+      expId: 'trust',
+      title: 'Reciprocity Table',
+      text: `You opened with cooperation ${Math.round(tr.openingTrustRate * 100)}% of the time, retaliated ${Math.round(tr.retaliationRate * 100)}% after a betrayal, and rejected ${Math.round(tr.unfairRejectRate * 100)}% of lopsided ultimatum splits.`,
+    });
+  }
+  if (sg) {
+    observations.push({
+      expId: 'signal',
+      title: 'Signal Brake',
+      text: `Median GO speed was ${sg.medianGoMs}ms with ${Math.round(sg.noGoImpulseControl * 100)}% successful braking on RED ink. Word-vs-color Stroop interference was ${sg.stroopInterferenceMs >= 0 ? '+' : ''}${sg.stroopInterferenceMs}ms, and post-error slowing was ${sg.postErrorSlowingMs >= 0 ? '+' : ''}${sg.postErrorSlowingMs}ms.`,
+    });
+  }
+  if (tc) {
+    const bailNote = tc.bailoutCount > 0 ? ` (bailing out mid-wait ${tc.bailoutCount} time${tc.bailoutCount > 1 ? 's' : ''})` : '';
+    observations.push({
+      expId: 'timecapsule',
+      title: 'Wait & Mystery',
+      text: `You completed ${Math.round(tc.patienceRate * 100)}% of real-time waits for larger payouts${bailNote}, and chose the unknown-odds Mystery Urn on ${Math.round(tc.ambiguityRate * 100)}% of draws.`,
+    });
+  }
+
+  // Strengths (pick 3 grounded strengths based on actual poles)
+  const strengths = [];
+  if (axesMap.detachment.score >= 60) strengths.push('Able to cut losing commitments cleanly based on forward odds rather than pride.');
+  if (axesMap.discipline.score >= 65) strengths.push('Strong inhibitory braking under pressure — resists misleading cues and false triggers.');
+  if (axesMap.explore.score >= 60) strengths.push('Fast updater when environments change; avoids getting stuck in stale routines.');
+  if (axesMap.trust.score >= 60) strengths.push('Builds positive-sum rapport early instead of assuming bad intent by default.');
+  if (axesMap.horizon.score >= 60) strengths.push('Comfortable sitting through real delay and incomplete odds for higher upside.');
+  if (axesMap.risk.score <= 42) strengths.push('Protects hard-won gains reliably instead of donating them back to variance.');
+  if (axesMap.risk.score >= 65) strengths.push('Willing to lean into calculated variance when small safe steps under-deliver.');
+  if (axesMap.trust.score <= 42) strengths.push('Naturally skeptical of naive exploitation; holds firm against asymmetric deals.');
+  if (axesMap.explore.score <= 42) strengths.push('Good at extracting steady value once a reliable option is found.');
+  while (strengths.length < 3) {
+    const fallbacks = [
+      'Balanced enough across tasks to adapt strategy when stakes shift.',
+      'Self-monitoring under feedback — pauses to recalibrate instead of freezing.',
+      'Consistent trade-off logic without erratic swings between extremes.',
+    ];
+    strengths.push(fallbacks[strengths.length]);
+  }
+
+  // Blindspots (pick 3 honest blindspots based on actual poles)
+  const blindspots = [];
+  if (axesMap.risk.score >= 65) blindspots.push('One-more-pump drift: easy to stay a turn too long chasing peak payoff right before failure.');
+  if (axesMap.risk.score <= 40) blindspots.push('Premature cash-out: playing too safely can silently cap long-term upside.');
+  if (axesMap.detachment.score <= 45) blindspots.push('Sunk-cost gravity: past money or effort makes walking away feel harder than the math warrants.');
+  if (axesMap.detachment.score >= 78) blindspots.push('May exit promising efforts too sharply if a short-term setback looks like a trend.');
+  if (axesMap.discipline.score <= 48) blindspots.push('Motor/mental momentum can trigger snap responses before full verification.');
+  if (axesMap.explore.score <= 45) blindspots.push('Late shift detection: loyalty to a once-good habit can delay noticing it stopped working.');
+  if (axesMap.explore.score >= 72) blindspots.push('Over-switching can leak steady value when normal noise looks like a downturn.');
+  if (axesMap.trust.score >= 68) blindspots.push('Giving the benefit of the doubt too long can reward repeat opportunists.');
+  if (axesMap.trust.score <= 38) blindspots.push('Pre-emptive guarding can miss cooperative wins with partners who would have matched you.');
+  if (axesMap.horizon.score <= 42) blindspots.push('Real-time friction and unknown odds can pull you toward smaller, immediate comfort choices.');
+  while (blindspots.length < 3) {
+    const fallbacks = [
+      'Mid-range choices can mask strong hidden triggers when stakes get personally meaningful.',
+      'Context matters — fatigue or stress can pull calm habits toward extremes unexpectedly.',
+      'Watch which single experiment felt most uncomfortable; discomfort usually points straight at a habit.',
+    ];
+    blindspots.push(fallbacks[blindspots.length]);
+  }
+
+  // Tailored contrast reflections (2–3 probing questions grounded in actual behavioral tensions)
+  const reflections = [];
+  if (b && tc && b.riskScore >= 60 && tc.ambiguityRate <= 0.4) {
+    reflections.push('You pushed hard on the Balloon (where you knew a pop was coming), yet avoided the Mystery Urn when odds were hidden. Is uncertainty actually scarier to you than risk?');
+  }
+  if (tr && tr.openingTrustRate >= 0.5 && tr.unfairRejectRate >= 0.5) {
+    reflections.push('You offered trust early in repeated rounds, yet rejected lopsided ultimatum splits even at a personal cost. Where in real life does fairness override pure gain for you?');
+  }
+  if (sc && bn && bn.exploreScore >= 58 && sc.detachmentScore <= 48) {
+    reflections.push('You freely explored new Vaults, yet kept funding failing projects once money was already in. What makes a personal commitment feel harder to drop than an anonymous slot?');
+  }
+  if (sg && sg.noGoImpulseControl < 0.78 && sg.postErrorSlowingMs >= 35) {
+    reflections.push(`You slipped on a few RED traps, then slowed by +${sg.postErrorSlowingMs}ms immediately afterward. Do you tend to rely on correction after mistakes rather than slowing down first?`);
+  }
+  if (b && b.postBurstDelta <= -1) {
+    reflections.push(`After a Balloon popped, you pulled back by ${Math.abs(b.postBurstDelta).toFixed(1)} pumps. When a loss stings in daily life, do you protect too tightly on the very next try?`);
+  }
+  if (tc && tc.bailoutCount > 0) {
+    reflections.push(`You chose to wait for a bigger payoff, then bailed out mid-countdown ${tc.bailoutCount} time(s). Notice the difference between wanting patience and tolerating the actual empty seconds.`);
+  }
+  if (reflections.length < 2) {
+    reflections.push('Which experiment created the strongest urge to rush or "win back" a bad turn — and where does that exact urge show up outside a browser?');
+  }
+  if (reflections.length < 3) {
+    reflections.push(`You tagged your state as "${moodTag}". If you replayed this exact lab when tired or stressed, which axis do you predict would swing farthest?`);
+  }
+
+  const completedCount = [b, bn, sc, tr, sg, tc].filter(Boolean).length;
+
+  return {
+    version: 1,
+    moodTag,
+    completedCount,
+    totalExperiments: 6,
+    archetype,
+    axes,
+    observations,
+    strengths: strengths.slice(0, 3),
+    blindspots: blindspots.slice(0, 3),
+    reflections: reflections.slice(0, 3),
+    metrics: { balloon: b, bandit: bn, sunkcost: sc, trust: tr, signal: sg, timecapsule: tc },
+  };
+}
+function formatBlueprintMarkdown(blueprint, timestamp = new Date().toISOString(), moodTag = blueprint.moodTag) {
+  const dateStr = timestamp.slice(0, 10);
+  const lines = [
+    `# MIRRORLAB Decision Blueprint`,
+    ``,
+    `- **Date:** ${dateStr}`,
+    `- **Mood Tag:** ${moodTag}`,
+    `- **Archetype:** ${blueprint.archetype.title} — ${blueprint.archetype.tagline}`,
+    `- **Experiments Completed:** ${blueprint.completedCount} / ${blueprint.totalExperiments}`,
+    ``,
+    `## 6-Axis Profile`,
+    ...blueprint.axes.map((a) => `- **${a.label}:** ${a.score}/100 (${a.lowPole} ↔ ${a.highPole}) — ${a.summary}`),
+    ``,
+    `## Data-Backed Observations`,
+    ...blueprint.observations.map((o) => `- **${o.title}:** ${o.text}`),
+    ``,
+    `## Strengths`,
+    ...blueprint.strengths.map((s) => `- ${s}`),
+    ``,
+    `## Watch-Outs / Blindspots`,
+    ...blueprint.blindspots.map((b) => `- ${b}`),
+    ``,
+    `## Reflection Prompts`,
+    ...blueprint.reflections.map((r, i) => `${i + 1}. ${r}`),
+    ``,
+  ];
+  return lines.join('\n');
+}
+
+// --- src/audio/synth.js ---
+class SoundLab {
+  constructor() {
+    this.ctx = null;
+    this.muted = false;
+    this.noiseBuffer = null;
+  }
+
+  init() {
+    if (this.ctx) {
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      return;
+    }
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    this.ctx = new AudioCtx();
+    const len = Math.floor(this.ctx.sampleRate * 0.35);
+    const buffer = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < len; i += 1) data[i] = Math.random() * 2 - 1;
+    this.noiseBuffer = buffer;
+  }
+
+  setMuted(bool) {
+    this.muted = Boolean(bool);
+  }
+
+  _ready() {
+    if (this.muted) return false;
+    if (!this.ctx) this.init();
+    if (!this.ctx) return false;
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    return true;
+  }
+
+  _tone({ type = 'sine', freq = 440, endFreq = null, duration = 0.12, gain = 0.08, delay = 0 }) {
+    if (!this._ready()) return;
+    const now = this.ctx.currentTime + delay;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (endFreq !== null) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(24, endFreq), now + duration);
+    }
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(gain, now + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(g);
+    g.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  _noise({ duration = 0.14, gain = 0.1, freq = 1400, q = 1.0, delay = 0 }) {
+    if (!this._ready() || !this.noiseBuffer) return;
+    const now = this.ctx.currentTime + delay;
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(freq, now);
+    filter.Q.setValueAtTime(q, now);
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(gain, now + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    src.connect(filter);
+    filter.connect(g);
+    g.connect(this.ctx.destination);
+    src.start(now);
+    src.stop(now + duration + 0.02);
+  }
+
+  playClick() {
+    this._tone({ type: 'triangle', freq: 520, endFreq: 420, duration: 0.045, gain: 0.04 });
+  }
+
+  playBalloonPump(pumpCount = 1) {
+    const base = 190 + Math.min(pumpCount, 15) * 32;
+    this._tone({ type: 'sine', freq: base, endFreq: base * 1.25, duration: 0.09, gain: 0.07 });
+    this._noise({ duration: 0.06, gain: 0.025, freq: 900 + pumpCount * 120, q: 2.0 });
+  }
+
+  playBalloonPop() {
+    this._noise({ duration: 0.22, gain: 0.18, freq: 650, q: 0.6 });
+    this._tone({ type: 'sawtooth', freq: 180, endFreq: 40, duration: 0.18, gain: 0.12 });
+  }
+
+  playCashOut() {
+    this._tone({ type: 'triangle', freq: 523.25, duration: 0.11, gain: 0.08 });
+    this._tone({ type: 'triangle', freq: 659.25, duration: 0.14, gain: 0.08, delay: 0.06 });
+    this._tone({ type: 'sine', freq: 783.99, duration: 0.18, gain: 0.07, delay: 0.12 });
+  }
+
+  playVaultOpen(highPayout = false) {
+    if (highPayout) {
+      this._tone({ type: 'triangle', freq: 440, endFreq: 660, duration: 0.12, gain: 0.07 });
+      this._tone({ type: 'sine', freq: 880, duration: 0.16, gain: 0.06, delay: 0.05 });
+    } else {
+      this._tone({ type: 'triangle', freq: 310, endFreq: 240, duration: 0.13, gain: 0.06 });
+    }
+  }
+
+  playStageFund() {
+    this._tone({ type: 'sine', freq: 380, endFreq: 510, duration: 0.11, gain: 0.06 });
+  }
+
+  playWarning() {
+    this._tone({ type: 'square', freq: 240, endFreq: 190, duration: 0.12, gain: 0.045 });
+  }
+
+  playSignalGo() {
+    this._tone({ type: 'sine', freq: 660, endFreq: 760, duration: 0.07, gain: 0.06 });
+  }
+
+  playSignalError() {
+    this._tone({ type: 'sawtooth', freq: 190, endFreq: 130, duration: 0.18, gain: 0.075 });
+  }
+
+  playTick() {
+    this._tone({ type: 'sine', freq: 920, duration: 0.03, gain: 0.025 });
+  }
+
+  playComplete() {
+    const chord = [392.0, 493.88, 587.33, 783.99];
+    chord.forEach((f, i) => {
+      this._tone({ type: 'triangle', freq: f, duration: 0.36, gain: 0.06, delay: i * 0.07 });
+    });
+  }
+}
+
+// --- src/ui/nativeBridge.js ---
+function mlIsNativeAndroid() {
+  return Boolean(typeof window !== 'undefined' && window.MirrorLabAndroid);
+}
+function mlIsTouchDevice() {
+  if (mlIsNativeAndroid()) return true;
+  if (typeof window === 'undefined') return false;
+  const coarse = typeof window.matchMedia === 'function'
+    ? window.matchMedia('(pointer: coarse)').matches
+    : false;
+  return Boolean(coarse || 'ontouchstart' in window);
+}
+function mlHaptic(kind = 'light') {
+  try {
+    if (typeof window !== 'undefined' && window.MirrorLabAndroid && typeof window.MirrorLabAndroid.haptic === 'function') {
+      window.MirrorLabAndroid.haptic(String(kind));
+    }
+  } catch {
+    // Ignore haptic bridge errors safely
+  }
+}
+function mlShareOrDownload(title, text, filename, mimeType = 'text/plain') {
+  try {
+    if (typeof window !== 'undefined' && window.MirrorLabAndroid && typeof window.MirrorLabAndroid.shareText === 'function') {
+      window.MirrorLabAndroid.shareText(String(title), String(text));
+      return 'shared';
+    }
+  } catch {
+    // Fall through to browser download
+  }
+
+  const blob = new Blob([text], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+  return 'downloaded';
+}
+
+// --- src/ui/charts.js ---
+function renderRadarChart(axes, compareAxes = null, size = 340) {
+  const cx = size / 2;
+  const cy = size / 2;
+  const maxR = size * 0.34;
+  const count = axes.length;
+
+  function pointFor(index, valuePct) {
+    const angle = -Math.PI / 2 + (index * Math.PI * 2) / count;
+    const r = (Math.max(0, Math.min(100, valuePct)) / 100) * maxR;
+    return [cx + Math.cos(angle) * r, cy + Math.sin(angle) * r];
+  }
+
+  const rings = [25, 50, 75, 100].map((level) => {
+    const pts = axes.map((_, i) => pointFor(i, level).map((n) => n.toFixed(1)).join(',')).join(' ');
+    return `<polygon points="${pts}" fill="none" stroke="${level === 100 ? '#334155' : '#1e2636'}" stroke-width="1"/>`;
+  }).join('');
+
+  const spokes = axes.map((ax, i) => {
+    const [x, y] = pointFor(i, 100);
+    const [lx, ly] = pointFor(i, 124);
+    const anchor = lx < cx - 10 ? 'end' : lx > cx + 10 ? 'start' : 'middle';
+    const shortLabel = ax.label.length > 14 ? ax.label.replace('Cooperative ', '') : ax.label;
+    return `
+      <line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#1e2636" stroke-width="1"/>
+      <text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="${anchor}" fill="#cbd5e1" font-size="11" font-family="system-ui, sans-serif" font-weight="600">${shortLabel}</text>`;
+  }).join('');
+
+  let comparePoly = '';
+  if (compareAxes && compareAxes.length === count) {
+    const cPts = compareAxes.map((ax, i) => pointFor(i, ax.score).map((n) => n.toFixed(1)).join(',')).join(' ');
+    comparePoly = `<polygon points="${cPts}" fill="rgba(245,158,11,0.10)" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 4"/>`;
+  }
+
+  const currPtsArr = axes.map((ax, i) => pointFor(i, ax.score));
+  const currPts = currPtsArr.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+  const dots = currPtsArr.map(([x, y], i) => `
+    <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${axes[i].measured ? '#2dd4bf' : '#64748b'}" stroke="#0c0f14" stroke-width="1.5"/>`).join('');
+
+  return `
+    <svg class="radar-svg" viewBox="0 0 ${size} ${size}" role="img" aria-label="6-axis decision profile radar chart">
+      ${rings}
+      ${spokes}
+      ${comparePoly}
+      <polygon points="${currPts}" fill="rgba(45,212,191,0.20)" stroke="#2dd4bf" stroke-width="2.4" stroke-linejoin="round"/>
+      ${dots}
+    </svg>`;
+}
+function renderAxisSpectrum(axis, compareAxis = null) {
+  const pct = Math.max(0, Math.min(100, axis.score));
+  const delta = compareAxis ? axis.score - compareAxis.score : null;
+  const deltaHtml = delta !== null && delta !== 0
+    ? `<span class="axis-delta ${delta > 0 ? 'up' : 'down'}">${delta > 0 ? '+' : ''}${delta}</span>`
+    : '';
+  const compareMarker = compareAxis
+    ? `<span class="spectrum-compare-dot" style="left:${Math.max(0, Math.min(100, compareAxis.score))}%" title="Previous session: ${compareAxis.score}"></span>`
+    : '';
+
+  return `
+    <div class="spectrum-row">
+      <div class="spectrum-head">
+        <span class="spectrum-title">${axis.label} ${axis.measured ? '' : '<em class="unmeasured">(unmeasured)</em>'}</span>
+        <span class="spectrum-score">${axis.score}/100 ${deltaHtml}</span>
+      </div>
+      <div class="spectrum-track">
+        <div class="spectrum-mid"></div>
+        ${compareMarker}
+        <div class="spectrum-dot" style="left:${pct}%"></div>
+      </div>
+      <div class="spectrum-poles">
+        <span>${axis.lowPole}</span>
+        <span class="spectrum-summary">${axis.summary}</span>
+        <span>${axis.highPole}</span>
+      </div>
+    </div>`;
+}
+function renderExperimentGlyph(expId) {
+  if (expId === 'balloon') {
+    return `<svg viewBox="0 0 36 36" width="28" height="28" fill="none" aria-hidden="true">
+      <ellipse cx="18" cy="14" rx="9" ry="11" stroke="currentColor" stroke-width="2"/>
+      <path d="M18 25L16 28H20L18 25Z" fill="currentColor"/>
+      <path d="M18 28C18 31 15 32 16 34" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>`;
+  }
+  if (expId === 'bandit') {
+    return `<svg viewBox="0 0 36 36" width="28" height="28" fill="none" aria-hidden="true">
+      <rect x="4" y="9" width="12" height="18" rx="3" stroke="currentColor" stroke-width="2"/>
+      <rect x="20" y="9" width="12" height="18" rx="3" stroke="currentColor" stroke-width="2"/>
+      <circle cx="10" cy="18" r="2.2" fill="currentColor"/>
+      <path d="M23 18H29M26 15V21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>`;
+  }
+  if (expId === 'sunkcost') {
+    return `<svg viewBox="0 0 36 36" width="28" height="28" fill="none" aria-hidden="true">
+      <path d="M5 27L13 18L20 22L31 10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M25 10H31V16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`;
+  }
+  if (expId === 'trust') {
+    return `<svg viewBox="0 0 36 36" width="28" height="28" fill="none" aria-hidden="true">
+      <circle cx="12" cy="13" r="4.5" stroke="currentColor" stroke-width="2"/>
+      <circle cx="24" cy="13" r="4.5" stroke="currentColor" stroke-width="2"/>
+      <path d="M6 26C6 22 9 20 12 20M30 26C30 22 27 20 24 20M12 24H24" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>`;
+  }
+  if (expId === 'signal') {
+    return `<svg viewBox="0 0 36 36" width="28" height="28" fill="none" aria-hidden="true">
+      <circle cx="18" cy="18" r="12" stroke="currentColor" stroke-width="2"/>
+      <circle cx="18" cy="18" r="4.5" fill="currentColor"/>
+      <path d="M18 2V6M18 30V34M2 18H6M30 18H34" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>`;
+  }
+  return `<svg viewBox="0 0 36 36" width="28" height="28" fill="none" aria-hidden="true">
+    <path d="M10 6H26M10 30H26M12 6C12 14 24 14 24 30M24 6C24 14 12 14 12 30" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  </svg>`;
+}
+
+// --- src/ui/experimentsUi.js ---
+function mountExperiment(expId, container, { sound, onComplete }) {
+  const isTouch = mlIsTouchDevice();
+  const timers = new Set();
+  const intervals = new Set();
+  const keyHandlers = [];
+  let disposed = false;
+
+  const safeTimeout = (fn, ms) => {
+    const id = window.setTimeout(() => {
+      timers.delete(id);
+      if (!disposed) fn();
+    }, ms);
+    timers.add(id);
+    return id;
+  };
+
+  const safeInterval = (fn, ms) => {
+    const id = window.setInterval(() => {
+      if (!disposed) fn();
+    }, ms);
+    intervals.add(id);
+    return id;
+  };
+
+  const addKeyHandler = (fn) => {
+    keyHandlers.push(fn);
+    window.addEventListener('keydown', fn);
+  };
+
+  const finish = (payload) => {
+    if (disposed) return;
+    sound.playComplete();
+    onComplete(payload);
+  };
+
+  if (expId === 'balloon') {
+    const deck = createBalloonDeck();
+    let idx = 0;
+    let pumps = 0;
+    let banked = 0;
+    let locked = false;
+    let lastPumpTime = performance.now();
+    let pumpIntervalsMs = [];
+    const trials = [];
+    let statusMsg = 'Pump to inflate, or cash out anytime.';
+
+    const render = (popping = false) => {
+      const b = deck[idx];
+      if (!b) return;
+      const scale = 0.62 + (pumps / b.maxVisualPumps) * 0.72;
+      const tensionPct = Math.min(100, Math.round((pumps / 14) * 100));
+      const color = popping
+        ? '#fb7185'
+        : pumps >= 10
+          ? '#f59e0b'
+          : '#2dd4bf';
+
+      container.innerHTML = `
+        <div class="exp-metrics-bar">
+          <span>Balloon <strong>${idx + 1} / ${deck.length}</strong></span>
+          <span>Temporary Pot <strong class="val-amber">$${pumps * b.valuePerPump}</strong></span>
+          <span>Banked <strong class="val-teal">$${banked}</strong></span>
+        </div>
+        <div class="balloon-stage ${popping ? 'pop-shake' : ''}">
+          <svg class="balloon-svg" viewBox="0 0 220 230" style="transform:scale(${popping ? 1.32 : scale.toFixed(2)})" aria-hidden="true">
+            ${popping
+              ? `<g stroke="#fb7185" stroke-width="4" stroke-linecap="round">
+                   <line x1="110" y1="95" x2="110" y2="35"/>
+                   <line x1="110" y1="95" x2="165" y2="55"/>
+                   <line x1="110" y1="95" x2="55" y2="55"/>
+                   <line x1="110" y1="95" x2="170" y2="120"/>
+                   <line x1="110" y1="95" x2="50" y2="120"/>
+                   <line x1="110" y1="95" x2="110" y2="155"/>
+                 </g>`
+              : `<ellipse cx="110" cy="95" rx="64" ry="76" fill="${color}" fill-opacity="0.22" stroke="${color}" stroke-width="3.2"/>
+                 <ellipse cx="88" cy="68" rx="14" ry="22" fill="#ffffff" fill-opacity="0.16" transform="rotate(-18 88 68)"/>
+                 <polygon points="103,170 117,170 110,180" fill="${color}"/>
+                 <path d="M110 180 C110 198 96 204 106 220" stroke="${color}" stroke-width="2" fill="none" stroke-linecap="round"/>
+                 <text x="110" y="104" text-anchor="middle" fill="#f1efe9" font-size="28" font-weight="800" font-family="monospace">$${pumps * b.valuePerPump}</text>`}
+          </svg>
+        </div>
+        <div class="tension-wrap">
+          <div class="tension-label"><span>Pumps: ${pumps}</span><span>${statusMsg}</span></div>
+          <div class="tension-track"><div class="tension-fill" style="width:${tensionPct}%;background:${color}"></div></div>
+        </div>
+        <div class="exp-btn-row">
+          <button class="btn-primary" id="bal-pump" ${locked ? 'disabled' : ''}>Pump (+$10)${isTouch ? '' : ' <span class="kbd-inline">SPACE</span>'}</button>
+          <button class="btn-secondary" id="bal-cash" ${locked || pumps === 0 ? 'disabled' : ''}>Cash Out ($${pumps * b.valuePerPump})${isTouch ? '' : ' <span class="kbd-inline">ENTER</span>'}</button>
+        </div>`;
+
+      container.querySelector('#bal-pump')?.addEventListener('click', doPump);
+      container.querySelector('#bal-cash')?.addEventListener('click', doCash);
+    };
+
+    const advance = () => {
+      idx += 1;
+      pumps = 0;
+      pumpIntervalsMs = [];
+      lastPumpTime = performance.now();
+      locked = false;
+      if (idx >= deck.length) {
+        finish({ trials });
+      } else {
+        statusMsg = 'Fresh balloon loaded.';
+        render(false);
+      }
+    };
+
+    const doPump = () => {
+      if (locked || idx >= deck.length) return;
+      sound.init();
+      const now = performance.now();
+      if (pumps > 0) pumpIntervalsMs.push(Math.round(now - lastPumpTime));
+      lastPumpTime = now;
+      pumps += 1;
+      const b = deck[idx];
+
+      if (pumps >= b.breakPoint) {
+        locked = true;
+        sound.playBalloonPop();
+        mlHaptic('error');
+        statusMsg = `POPPED at pump ${pumps}! Pot lost.`;
+        trials.push({ id: b.id, pumps, popped: true, banked: 0, breakPoint: b.breakPoint, pumpIntervalsMs });
+        render(true);
+        safeTimeout(advance, 680);
+      } else {
+        sound.playBalloonPump(pumps);
+        mlHaptic('pump');
+        statusMsg = 'Safe... for now.';
+        render(false);
+      }
+    };
+
+    const doCash = () => {
+      if (locked || pumps === 0 || idx >= deck.length) return;
+      sound.init();
+      sound.playCashOut();
+      mlHaptic('success');
+      locked = true;
+      const b = deck[idx];
+      const pot = pumps * b.valuePerPump;
+      banked += pot;
+      statusMsg = `Banked $${pot}!`;
+      trials.push({ id: b.id, pumps, popped: false, banked: pot, breakPoint: b.breakPoint, pumpIntervalsMs });
+      render(false);
+      safeTimeout(advance, 420);
+    };
+
+    addKeyHandler((e) => {
+      if (e.repeat) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        doPump();
+      } else if (e.code === 'Enter') {
+        e.preventDefault();
+        doCash();
+      }
+    });
+
+    render(false);
+  }
+
+  else if (expId === 'bandit') {
+    const config = createBanditConfig();
+    const degradedVault = config.vaults.find((v) => v.role === 'steadyHigh');
+    let turn = 1;
+    let total = 0;
+    let lastPick = null;
+    const perVault = config.vaults.map(() => []);
+    const trials = [];
+
+    const render = () => {
+      const cardsHtml = config.vaults.map((v, i) => {
+        const hist = perVault[i];
+        const recent = hist.slice(-4).map((p) => `<span class="hist-pill ${p >= 55 ? 'hi' : p < 35 ? 'lo' : ''}">$${p}</span>`).join('');
+        const lastCls = lastPick && lastPick.idx === i ? (lastPick.payout >= 55 ? 'pulse-hi' : 'pulse-lo') : '';
+        return `
+          <button class="vault-card ${lastCls}" data-vault="${i}" type="button">
+            <div class="vault-top">
+              ${isTouch ? '' : `<span class="vault-key">[${i + 1}]</span>`}
+              <span class="vault-name">${v.label}</span>
+            </div>
+            <div class="vault-last">${lastPick && lastPick.idx === i ? `+$${lastPick.payout}` : hist.length ? `Last: $${hist[hist.length - 1]}` : 'Unopened'}</div>
+            <div class="vault-hist">${recent || '<span class="muted-small">No pulls yet</span>'}</div>
+          </button>`;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="exp-metrics-bar">
+          <span>Pull <strong>${Math.min(turn, config.totalTurns)} / ${config.totalTurns}</strong></span>
+          <span>Total Collected <strong class="val-teal">$${total}</strong></span>
+          <span>Vaults Sampled <strong>${perVault.filter((h) => h.length > 0).length} / 4</strong></span>
+        </div>
+        <div class="vault-grid">${cardsHtml}</div>
+        <div class="exp-hint">${isTouch ? 'Tap any vault card to open it.' : 'Tap a vault card or press <span class="kbd-inline">1</span>–<span class="kbd-inline">4</span>.'}</div>`;
+
+      container.querySelectorAll('.vault-card').forEach((btn) => {
+        btn.addEventListener('click', () => pickVault(Number(btn.dataset.vault)));
+      });
+    };
+
+    const pickVault = (vaultIndex) => {
+      if (turn > config.totalTurns) return;
+      sound.init();
+      const payout = rollBanditPayout(config, vaultIndex, turn);
+      sound.playVaultOpen(payout >= 55);
+      mlHaptic(payout >= 55 ? 'success' : 'light');
+      total += payout;
+      perVault[vaultIndex].push(payout);
+      lastPick = { idx: vaultIndex, payout };
+      trials.push({
+        turn,
+        vaultIndex,
+        payout,
+        degradedVaultIndex: degradedVault ? degradedVault.index : null,
+      });
+      turn += 1;
+      if (turn > config.totalTurns) {
+        render();
+        safeTimeout(() => finish({ trials, shiftTurn: config.shiftTurn }), 480);
+      } else {
+        render();
+      }
+    };
+
+    addKeyHandler((e) => {
+      if (e.repeat) return;
+      if (['1', '2', '3', '4'].includes(e.key)) {
+        pickVault(Number(e.key) - 1);
+      }
+    });
+
+    render();
+  }
+
+  else if (expId === 'sunkcost') {
+    const scenarios = createSunkCostScenarios();
+    let pIdx = 0;
+    let sIdx = 0;
+    let invested = 0;
+    let feedback = null;
+    const projectResults = [];
+
+    const render = () => {
+      const proj = scenarios[pIdx];
+      if (!proj) return;
+      const st = proj.stages[sIdx];
+
+      if (feedback) {
+        container.innerHTML = `
+          <div class="exp-card-center">
+            <div class="badge-tag ${feedback.cls}">${feedback.tag}</div>
+            <h3 class="exp-stage-title">${proj.title}</h3>
+            <p class="exp-body-copy">${feedback.text}</p>
+            <button class="btn-primary" id="sc-next">Next Project</button>
+          </div>`;
+        container.querySelector('#sc-next')?.addEventListener('click', () => {
+          sound.playClick();
+          feedback = null;
+          pIdx += 1;
+          sIdx = 0;
+          invested = 0;
+          if (pIdx >= scenarios.length) finish({ projects: projectResults });
+          else render();
+        });
+        return;
+      }
+
+      const ev = Math.round((st.winChance / 100) * proj.finalReward);
+      const oddsCls = st.winChance <= 25 ? 'val-coral' : st.winChance >= 70 ? 'val-teal' : 'val-amber';
+
+      container.innerHTML = `
+        <div class="exp-metrics-bar">
+          <span>Project <strong>${pIdx + 1} / ${scenarios.length}</strong></span>
+          <span>Already Invested <strong class="val-amber">$${invested}</strong></span>
+          <span>Target Payout <strong class="val-teal">$${proj.finalReward}</strong></span>
+        </div>
+        <div class="scenario-card">
+          <div class="scenario-head">
+            <div>
+              <div class="muted-small">STAGE ${st.stage} OF ${proj.stages.length}</div>
+              <h3 class="scenario-title">${proj.title}: ${st.label}</h3>
+            </div>
+            <div class="odds-pill ${oddsCls}">${st.winChance}% SUCCESS</div>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-label"><span>Project Completion</span><span>${st.progressPct}%</span></div>
+            <div class="tension-track"><div class="tension-fill" style="width:${st.progressPct}%;background:#2dd4bf"></div></div>
+          </div>
+          <p class="scenario-note">${st.note}</p>
+          <div class="scenario-stats">
+            <div class="mini-stat"><span>Next Stage Cost</span><strong>$${st.cost}</strong></div>
+            <div class="mini-stat"><span>Expected Reward</span><strong>$${ev}</strong></div>
+            <div class="mini-stat"><span>Walk-Away Salvage</span><strong>+$${st.salvageValue}</strong></div>
+          </div>
+        </div>
+        <div class="exp-btn-row">
+          <button class="btn-primary" id="sc-fund">Fund Stage (-$${st.cost})</button>
+          <button class="btn-secondary" id="sc-walk">Walk Away (+$${st.salvageValue} Salvage)</button>
+        </div>`;
+
+      container.querySelector('#sc-fund')?.addEventListener('click', () => {
+        sound.init();
+        sound.playStageFund();
+        mlHaptic('light');
+        invested += st.cost;
+        const isTrapStage = proj.kind === 'TRAP' && st.winChance <= 25;
+        if (!proj._trapExtras) proj._trapExtras = 0;
+        if (isTrapStage) proj._trapExtras += 1;
+
+        if (sIdx + 1 >= proj.stages.length) {
+          const completed = true;
+          const netNote = proj.kind === 'HEALTHY'
+            ? `Strong return: finished with $${invested} invested for $${proj.finalReward} target value.`
+            : `All ${proj.stages.length} stages funded ($${invested} sunk) despite negative expected value on the final stages.`;
+          projectResults.push({
+            id: proj.id,
+            kind: proj.kind,
+            completed,
+            exitedAtTrap: false,
+            extraTrapStagesFunded: proj._trapExtras || 0,
+            invested,
+          });
+          feedback = {
+            tag: proj.kind === 'HEALTHY' ? 'PROJECT LAUNCHED' : 'OVER-COMMITTED',
+            cls: proj.kind === 'HEALTHY' ? 'tag-teal' : 'tag-coral',
+            text: netNote,
+          };
+          render();
+        } else {
+          sIdx += 1;
+          render();
+        }
+      });
+
+      container.querySelector('#sc-walk')?.addEventListener('click', () => {
+        sound.init();
+        sound.playCashOut();
+        mlHaptic('medium');
+        const exitedAtTrap = proj.kind === 'TRAP' && st.winChance <= 25;
+        projectResults.push({
+          id: proj.id,
+          kind: proj.kind,
+          completed: false,
+          exitedAtTrap,
+          extraTrapStagesFunded: proj._trapExtras || 0,
+          invested,
+        });
+        feedback = {
+          tag: exitedAtTrap ? 'EXITED TRAP' : 'EXITED EARLY',
+          cls: exitedAtTrap ? 'tag-teal' : 'tag-amber',
+          text: exitedAtTrap
+            ? `You cut losses and salvaged $${st.salvageValue} once completion odds collapsed.`
+            : `You walked away and recovered $${st.salvageValue} salvage instead of funding Stage ${st.stage}.`,
+        };
+        render();
+      });
+    };
+
+    render();
+  }
+
+  else if (expId === 'trust') {
+    const cfg = createTrustConfig();
+    let phase = 'PARTNER'; // 'PARTNER' | 'ULTIMATUM'
+    let partnerIdx = 0;
+    let roundIdx = 0;
+    let ultIdx = 0;
+    let playerTotal = 0;
+    let lastOutcomeText = 'Choose silently — both players reveal together.';
+    const partnerHistories = { reciprocator: [], opportunist: [] };
+    const trustRounds = [];
+    const ultimatumResults = [];
+
+    const render = () => {
+      if (phase === 'PARTNER') {
+        const partner = cfg.partners[partnerIdx];
+        const rows = trustRounds
+          .filter((r) => r.partnerId === partner.id)
+          .map((r) => `<div class="round-chip">R${r.roundIdx + 1}: You ${r.playerAction === 'COOPERATE' ? 'COOP' : 'DEF'} · Them ${r.partnerAction === 'COOPERATE' ? 'COOP' : 'DEF'} → <strong>+$${r.playerPayoff}</strong></div>`)
+          .join('');
+
+        container.innerHTML = `
+          <div class="exp-metrics-bar">
+            <span><strong>${partner.name}</strong> (${partnerIdx + 1}/2)</span>
+            <span>Round <strong>${roundIdx + 1} / ${partner.rounds}</strong></span>
+            <span>Earned <strong class="val-teal">$${playerTotal}</strong></span>
+          </div>
+          <div class="scenario-card">
+            <div class="scenario-note" style="margin-bottom:10px">${lastOutcomeText}</div>
+            <div class="payoff-grid">
+              <div>Both Cooperate: <strong>+$40 / +$40</strong></div>
+              <div>Both Defect: <strong>+$15 / +$15</strong></div>
+              <div>You Cooperate, They Defect: <strong>+$5 / +$65</strong></div>
+              <div>You Defect, They Cooperate: <strong>+$65 / +$5</strong></div>
+            </div>
+            <div class="round-history">${rows || '<span class="muted-small">No rounds played with this partner yet.</span>'}</div>
+          </div>
+          <div class="exp-btn-row">
+            <button class="btn-primary" id="tr-coop">Cooperate (Share Trust)</button>
+            <button class="btn-danger" id="tr-def">Defect (Protect Self)</button>
+          </div>`;
+
+        const play = (action) => {
+          sound.init();
+          const pAction = getPartnerMove(partner.id, roundIdx, partnerHistories[partner.id]);
+          const pay = resolveTrustPayoff(action, pAction);
+          partnerHistories[partner.id].push(action);
+          playerTotal += pay.player;
+          trustRounds.push({
+            partnerId: partner.id,
+            roundIdx,
+            playerAction: action,
+            partnerAction: pAction,
+            playerPayoff: pay.player,
+            partnerPayoff: pay.partner,
+          });
+          if (pAction === 'DEFECT') sound.playWarning();
+          else sound.playCashOut();
+          mlHaptic(action === 'DEFECT' ? 'medium' : 'light');
+          lastOutcomeText = `Last round: You played ${action}, ${partner.name} played ${pAction} (+$${pay.player} / +$${pay.partner}).`;
+
+          roundIdx += 1;
+          if (roundIdx >= partner.rounds) {
+            partnerIdx += 1;
+            roundIdx = 0;
+            if (partnerIdx >= cfg.partners.length) {
+              phase = 'ULTIMATUM';
+            } else {
+              lastOutcomeText = `New partner: ${cfg.partners[partnerIdx].name}. Fresh 4-round slate.`;
+            }
+          }
+          render();
+        };
+
+        container.querySelector('#tr-coop')?.addEventListener('click', () => play('COOPERATE'));
+        container.querySelector('#tr-def')?.addEventListener('click', () => play('DEFECT'));
+      } else {
+        const u = cfg.ultimatums[ultIdx];
+        container.innerHTML = `
+          <div class="exp-metrics-bar">
+            <span>Final Split Proposal <strong>${ultIdx + 1} / ${cfg.ultimatums.length}</strong></span>
+            <span>Earned <strong class="val-teal">$${playerTotal}</strong></span>
+          </div>
+          <div class="scenario-card">
+            <div class="muted-small">ONE-SHOT ULTIMATUM</div>
+            <h3 class="scenario-title">${u.label}</h3>
+            <p class="scenario-note">A stranger received $${u.pot} and proposed this split. If you <strong>Accept</strong>, you both get the listed amounts. If you <strong>Reject</strong>, both of you walk away with <strong>$0</strong>.</p>
+            <div class="split-bar">
+              <div class="split-you" style="width:${u.playerOffer}%">You: $${u.playerOffer}</div>
+              <div class="split-them" style="width:${u.partnerKeep}%">Partner: $${u.partnerKeep}</div>
+            </div>
+          </div>
+          <div class="exp-btn-row">
+            <button class="btn-primary" id="ul-acc">Accept (+$${u.playerOffer})</button>
+            <button class="btn-danger" id="ul-rej">Reject ($0 / $0)</button>
+          </div>`;
+
+        const chooseUlt = (accepted) => {
+          sound.init();
+          if (accepted) {
+            sound.playCashOut();
+            mlHaptic('light');
+          } else {
+            sound.playWarning();
+            mlHaptic('medium');
+          }
+          const payout = accepted ? u.playerOffer : 0;
+          playerTotal += payout;
+          ultimatumResults.push({ id: u.id, playerOffer: u.playerOffer, accepted, playerPayoff: payout });
+          ultIdx += 1;
+          if (ultIdx >= cfg.ultimatums.length) {
+            finish({ rounds: trustRounds, ultimatumResults, ultimatums: ultimatumResults });
+          } else {
+            render();
+          }
+        };
+
+        container.querySelector('#ul-acc')?.addEventListener('click', () => chooseUlt(true));
+        container.querySelector('#ul-rej')?.addEventListener('click', () => chooseUlt(false));
+      }
+    };
+
+    render();
+  }
+
+  else if (expId === 'signal') {
+    const deck = createSignalDeck();
+    let idx = 0;
+    let state = 'READY'; // 'READY' | 'ITI' | 'STIM' | 'FEEDBACK'
+    let stimStart = 0;
+    let activeTimer = null;
+    let respondedThisTrial = false;
+    let feedbackText = '';
+    let feedbackCls = '';
+    const trials = [];
+
+    const render = () => {
+      const t = deck[idx];
+      let boxHtml = '';
+      if (state === 'READY') {
+        boxHtml = `
+          <div class="signal-ready">
+            <div class="signal-rule-row">
+              <span class="rule-pill go-green">GREEN INK → PRESS</span>
+              <span class="rule-pill go-cyan">CYAN INK → PRESS</span>
+              <span class="rule-pill nogo-red">RED INK → HOLD</span>
+            </div>
+            <p class="exp-body-copy">Ignore the word meaning — react strictly to the <strong>ink color</strong>.</p>
+            <button class="btn-primary" id="sg-start">Begin 24 Trials</button>
+          </div>`;
+      } else if (state === 'ITI') {
+        boxHtml = `<div class="signal-fixation">+</div>`;
+      } else if (state === 'STIM' && t) {
+        boxHtml = `<button class="signal-word" id="sg-tap" style="color:${t.inkHex}" type="button">${t.word}</button>`;
+      } else {
+        boxHtml = `<div class="signal-feedback ${feedbackCls}">${feedbackText}</div>`;
+      }
+
+      container.innerHTML = `
+        <div class="exp-metrics-bar">
+          <span>Trial <strong>${Math.min(idx + 1, deck.length)} / ${deck.length}</strong></span>
+          <span>Correct <strong>${trials.filter((x) => !x.isError).length}</strong></span>
+          <span>${isTouch ? 'Tap pad on GREEN or CYAN ink' : 'Press <span class="kbd-inline">SPACE</span> or click word'}</span>
+        </div>
+        <div class="signal-stage">${boxHtml}</div>
+        ${state !== 'READY' ? `<button class="signal-thumb-pad ${state === 'STIM' ? 'live' : ''}" id="sg-thumb-pad" type="button">TAP ON GREEN / CYAN INK</button>` : ''}`;
+
+      container.querySelector('#sg-start')?.addEventListener('click', () => {
+        sound.init();
+        mlHaptic('light');
+        startTrial();
+      });
+      const bindFastTap = (el) => {
+        if (!el) return;
+        if (window.PointerEvent) {
+          el.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            registerResponse();
+          });
+        } else {
+          el.addEventListener('click', registerResponse);
+        }
+      };
+      bindFastTap(container.querySelector('#sg-tap'));
+      bindFastTap(container.querySelector('#sg-thumb-pad'));
+    };
+
+    const endTrial = (responded, rtMs) => {
+      if (state !== 'STIM') return;
+      if (activeTimer) {
+        clearTimeout(activeTimer);
+        timers.delete(activeTimer);
+        activeTimer = null;
+      }
+      const t = deck[idx];
+      const isError = t.isGo ? !responded : responded;
+      if (isError) {
+        sound.playSignalError();
+        mlHaptic('error');
+        feedbackText = t.isGo ? 'TOO SLOW' : 'IMPULSE TRAP!';
+        feedbackCls = 'val-coral';
+      } else {
+        if (t.isGo) {
+          sound.playSignalGo();
+          mlHaptic('light');
+        }
+        feedbackText = t.isGo ? `${Math.round(rtMs)} ms` : 'CLEAN HOLD';
+        feedbackCls = 'val-teal';
+      }
+      trials.push({
+        trial: t.trial,
+        ink: t.ink,
+        word: t.word,
+        isGo: t.isGo,
+        congruent: t.congruent,
+        responded,
+        rtMs: responded ? Math.round(rtMs) : null,
+        isError,
+      });
+      state = 'FEEDBACK';
+      render();
+      safeTimeout(() => {
+        idx += 1;
+        if (idx >= deck.length) finish({ trials });
+        else startTrial();
+      }, 300);
+    };
+
+    const registerResponse = () => {
+      if (state !== 'STIM' || respondedThisTrial) return;
+      respondedThisTrial = true;
+      const rtMs = performance.now() - stimStart;
+      endTrial(true, rtMs);
+    };
+
+    const startTrial = () => {
+      const t = deck[idx];
+      state = 'ITI';
+      respondedThisTrial = false;
+      render();
+      safeTimeout(() => {
+        state = 'STIM';
+        stimStart = performance.now();
+        render();
+        activeTimer = safeTimeout(() => {
+          activeTimer = null;
+          endTrial(false, null);
+        }, t.windowMs);
+      }, t.itiMs);
+    };
+
+    addKeyHandler((e) => {
+      if (e.code === 'Space' && !e.repeat) {
+        if (state === 'STIM') {
+          e.preventDefault();
+          registerResponse();
+        }
+      }
+    });
+
+    render();
+  }
+
+  else if (expId === 'timecapsule') {
+    const deck = createTimeCapsuleDeck();
+    let phase = 'DELAY'; // 'DELAY' | 'AMBIGUITY'
+    let dIdx = 0;
+    let aIdx = 0;
+    let totalEarned = 0;
+    let waiting = false;
+    let waitElapsed = 0;
+    let waitInterval = null;
+    let ambFeedback = null;
+    const delayResults = [];
+    const ambiguityResults = [];
+
+    const clearWait = () => {
+      if (waitInterval) {
+        clearInterval(waitInterval);
+        intervals.delete(waitInterval);
+        waitInterval = null;
+      }
+    };
+
+    const render = () => {
+      if (phase === 'DELAY') {
+        const d = deck.delays[dIdx];
+        if (!waiting) {
+          container.innerHTML = `
+            <div class="exp-metrics-bar">
+              <span>Wait Choice <strong>${dIdx + 1} / ${deck.delays.length}</strong></span>
+              <span>Collected <strong class="val-teal">$${totalEarned}</strong></span>
+            </div>
+            <div class="scenario-card">
+              <div class="muted-small">REAL-TIME DELAY — ${d.label.toUpperCase()}</div>
+              <h3 class="scenario-title">Choose your payout timing</h3>
+              <p class="scenario-note">The wait timer runs in real seconds. You may also change your mind mid-wait and take the instant payout.</p>
+              <div class="choice-split">
+                <button class="choice-tile" id="tc-now">
+                  <span class="choice-tag">INSTANT</span>
+                  <strong class="choice-big">$${d.now}</strong>
+                  <span class="muted-small">0 seconds</span>
+                </button>
+                <button class="choice-tile highlight" id="tc-later">
+                  <span class="choice-tag">WAIT ${d.waitSec}s</span>
+                  <strong class="choice-big val-teal">$${d.later}</strong>
+                  <span class="muted-small">+$${d.later - d.now} bonus for waiting</span>
+                </button>
+              </div>
+            </div>`;
+
+          container.querySelector('#tc-now')?.addEventListener('click', () => {
+            sound.init();
+            sound.playClick();
+            mlHaptic('light');
+            totalEarned += d.now;
+            delayResults.push({ id: d.id, choseLater: false, bailedOut: false, waitSec: d.waitSec, payout: d.now });
+            nextDelay();
+          });
+
+          container.querySelector('#tc-later')?.addEventListener('click', () => {
+            sound.init();
+            sound.playStageFund();
+            mlHaptic('light');
+            waiting = true;
+            waitElapsed = 0;
+            render();
+            const startTs = performance.now();
+            waitInterval = safeInterval(() => {
+              waitElapsed = (performance.now() - startTs) / 1000;
+              const bar = container.querySelector('#tc-wait-bar');
+              const txt = container.querySelector('#tc-wait-txt');
+              const pct = Math.min(100, (waitElapsed / d.waitSec) * 100);
+              if (bar) bar.style.width = `${pct.toFixed(1)}%`;
+              if (txt) txt.textContent = `${Math.max(0, d.waitSec - waitElapsed).toFixed(1)}s remaining`;
+              if (waitElapsed >= d.waitSec) {
+                clearWait();
+                waiting = false;
+                sound.playCashOut();
+                mlHaptic('success');
+                totalEarned += d.later;
+                delayResults.push({ id: d.id, choseLater: true, bailedOut: false, waitSec: d.waitSec, payout: d.later });
+                nextDelay();
+              }
+            }, 100);
+          });
+        } else {
+          container.innerHTML = `
+            <div class="exp-metrics-bar">
+              <span>Waiting for <strong>$${d.later}</strong></span>
+              <span>Collected <strong class="val-teal">$${totalEarned}</strong></span>
+            </div>
+            <div class="scenario-card" style="text-align:center">
+              <div class="muted-small">HOLDING FOR BONUS</div>
+              <h3 class="scenario-title" id="tc-wait-txt">${d.waitSec.toFixed(1)}s remaining</h3>
+              <div class="tension-track" style="height:12px;margin:14px 0">
+                <div class="tension-fill" id="tc-wait-bar" style="width:0%;background:#2dd4bf"></div>
+              </div>
+              <button class="btn-secondary" id="tc-bail">Cancel &amp; Take $${d.now} Now</button>
+            </div>`;
+
+          container.querySelector('#tc-bail')?.addEventListener('click', () => {
+            sound.init();
+            sound.playWarning();
+            mlHaptic('error');
+            clearWait();
+            waiting = false;
+            totalEarned += d.now;
+            delayResults.push({ id: d.id, choseLater: true, bailedOut: true, waitSec: d.waitSec, payout: d.now });
+            nextDelay();
+          });
+        }
+      } else {
+        const a = deck.ambiguities[aIdx];
+        if (ambFeedback) {
+          container.innerHTML = `
+            <div class="exp-card-center">
+              <div class="badge-tag ${ambFeedback.won ? 'tag-teal' : 'tag-coral'}">${ambFeedback.won ? `WIN +$${ambFeedback.payout}` : 'NO MATCH +$0'}</div>
+              <h3 class="exp-stage-title">${ambFeedback.title}</h3>
+              <p class="exp-body-copy">${ambFeedback.text}</p>
+            </div>`;
+          return;
+        }
+        container.innerHTML = `
+          <div class="exp-metrics-bar">
+            <span>Urn Draw <strong>${aIdx + 1} / ${deck.ambiguities.length}</strong></span>
+            <span>Collected <strong class="val-teal">$${totalEarned}</strong></span>
+          </div>
+          <div class="scenario-card">
+            <div class="muted-small">KNOWN ODDS VS. UNKNOWN ODDS</div>
+            <h3 class="scenario-title">${a.label}</h3>
+            <p class="scenario-note">Draw one marble from either urn. The left urn is strictly 50/50. The right urn holds an undisclosed mix of winning and blank marbles — but pays more if you hit.</p>
+            <div class="choice-split">
+              <button class="choice-tile" id="urn-known">
+                <span class="choice-tag">KNOWN 50%</span>
+                <strong class="choice-big">$${a.knownWin}</strong>
+                <span class="muted-small">50 win / 50 blank</span>
+              </button>
+              <button class="choice-tile highlight" id="urn-mystery">
+                <span class="choice-tag">UNKNOWN ?%</span>
+                <strong class="choice-big val-amber">$${a.mysteryWin}</strong>
+                <span class="muted-small">Hidden mix</span>
+              </button>
+            </div>
+          </div>`;
+
+        const draw = (choseMystery) => {
+          sound.init();
+          const prob = choseMystery ? a.mysteryProb : a.knownProb;
+          const won = Math.random() < prob;
+          const payout = won ? (choseMystery ? a.mysteryWin : a.knownWin) : 0;
+          totalEarned += payout;
+          if (won) {
+            sound.playCashOut();
+            mlHaptic('success');
+          } else {
+            sound.playWarning();
+            mlHaptic('error');
+          }
+          ambiguityResults.push({ id: a.id, choseMystery, won, payout });
+          ambFeedback = {
+            won,
+            payout,
+            title: choseMystery ? 'Mystery Urn Drawn' : 'Known 50% Urn Drawn',
+            text: won ? 'Lucky pull!' : 'Blank marble this time.',
+          };
+          render();
+          safeTimeout(() => {
+            ambFeedback = null;
+            aIdx += 1;
+            if (aIdx >= deck.ambiguities.length) {
+              finish({ delays: delayResults, ambiguities: ambiguityResults });
+            } else {
+              render();
+            }
+          }, 560);
+        };
+
+        container.querySelector('#urn-known')?.addEventListener('click', () => draw(false));
+        container.querySelector('#urn-mystery')?.addEventListener('click', () => draw(true));
+      }
+    };
+
+    const nextDelay = () => {
+      dIdx += 1;
+      if (dIdx >= deck.delays.length) {
+        phase = 'AMBIGUITY';
+      }
+      render();
+    };
+
+    render();
+  }
+
+  return function cleanup() {
+    disposed = true;
+    for (const id of timers) clearTimeout(id);
+    for (const id of intervals) clearInterval(id);
+    timers.clear();
+    intervals.clear();
+    for (const fn of keyHandlers) window.removeEventListener('keydown', fn);
+  };
+}
+
+// --- src/ui/app.js ---
+const ML_STORAGE_KEY = 'mirrorlab_sessions_v1';
+
+function loadLabStore() {
+  try {
+    const raw = localStorage.getItem(ML_STORAGE_KEY);
+    if (!raw) return { muted: false, sessions: [] };
+    const parsed = JSON.parse(raw);
+    return {
+      muted: Boolean(parsed.muted),
+      sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
+    };
+  } catch {
+    return { muted: false, sessions: [] };
+  }
+}
+
+function saveLabStore(store) {
+  try {
+    localStorage.setItem(ML_STORAGE_KEY, JSON.stringify(store));
+  } catch {
+    // Ignore quota or private-mode errors
+  }
+}
+function initMirrorLab() {
+  const store = loadLabStore();
+  const sound = new SoundLab();
+  sound.setMuted(store.muted);
+
+  const root = document.getElementById('app-root');
+  let view = 'HOME'; // 'HOME' | 'EXPERIMENT' | 'BLUEPRINT' | 'HISTORY'
+  let fullRunMode = false;
+  let moodTag = 'Calm';
+  let activeExpId = null;
+  let sessionData = {};
+  let activeBlueprint = null;
+  let activeSessionId = null;
+  let compareSessionId = '';
+  let expCleanup = null;
+  let lastToastTimer = null;
+
+  function showToast(message) {
+    let el = document.getElementById('ml-toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'ml-toast';
+      el.className = 'toast';
+      document.body.appendChild(el);
+    }
+    el.textContent = message;
+    el.classList.remove('hidden');
+    if (lastToastTimer) clearTimeout(lastToastTimer);
+    lastToastTimer = window.setTimeout(() => el.classList.add('hidden'), 2400);
+  }
+
+  function unmountActiveExp() {
+    if (typeof expCleanup === 'function') {
+      expCleanup();
+      expCleanup = null;
+    }
+  }
+
+  function navigate(nextView) {
+    unmountActiveExp();
+    view = nextView;
+    render();
+  }
+
+  window.__mirrorLabHandleBack = () => {
+    if (view !== 'HOME') {
+      navigate('HOME');
+      return true;
+    }
+    return false;
+  };
+
+  function startExperiment(expId, isFullRun = false) {
+    sound.init();
+    sound.playClick();
+    fullRunMode = isFullRun;
+    activeExpId = expId;
+    navigate('EXPERIMENT');
+  }
+
+  function startFullLab() {
+    sessionData = {};
+    activeBlueprint = null;
+    activeSessionId = null;
+    compareSessionId = '';
+    startExperiment(EXPERIMENTS[0].id, true);
+  }
+
+  function finalizeBlueprint(autoSave = true) {
+    const bp = buildBlueprint(sessionData, moodTag);
+    const nowIso = new Date().toISOString();
+    activeBlueprint = bp;
+    if (autoSave) {
+      const record = {
+        id: `s-${Date.now()}`,
+        timestamp: nowIso,
+        moodTag,
+        blueprint: bp,
+      };
+      activeSessionId = record.id;
+      store.sessions.unshift(record);
+      store.sessions = store.sessions.slice(0, 30);
+      saveLabStore(store);
+    }
+    compareSessionId = '';
+    navigate('BLUEPRINT');
+  }
+
+  function renderHeader() {
+    const completedCount = Object.keys(sessionData).length;
+    return `
+      <header class="topbar">
+        <button class="brand-btn" id="nav-home" type="button">
+          <span class="brand-dot">ML</span>
+          <span>
+            <div class="brand-name">MIRRORLAB</div>
+            <div class="brand-tag">100% Offline Behavioral Lab</div>
+          </span>
+        </button>
+        <div class="nav-actions">
+          <button class="nav-pill ${view === 'HOME' ? 'active' : ''}" id="nav-lab" type="button">Lab (${completedCount}/6)</button>
+          ${completedCount > 0 || activeBlueprint
+            ? `<button class="nav-pill ${view === 'BLUEPRINT' ? 'active' : ''}" id="nav-bp" type="button">Blueprint</button>`
+            : ''}
+          <button class="nav-pill ${view === 'HISTORY' ? 'active' : ''}" id="nav-hist" type="button">History (${store.sessions.length})</button>
+          <button class="nav-pill ${!store.muted ? 'active' : ''}" id="btn-mute" type="button">${store.muted ? 'Audio: Off' : 'Audio: On'}</button>
+        </div>
+      </header>`;
+  }
+
+  function wireHeader() {
+    root.querySelector('#nav-home')?.addEventListener('click', () => navigate('HOME'));
+    root.querySelector('#nav-lab')?.addEventListener('click', () => navigate('HOME'));
+    root.querySelector('#nav-bp')?.addEventListener('click', () => {
+      if (!activeBlueprint && Object.keys(sessionData).length > 0) {
+        activeBlueprint = buildBlueprint(sessionData, moodTag);
+      }
+      navigate('BLUEPRINT');
+    });
+    root.querySelector('#nav-hist')?.addEventListener('click', () => navigate('HISTORY'));
+    root.querySelector('#btn-mute')?.addEventListener('click', () => {
+      store.muted = !store.muted;
+      sound.setMuted(store.muted);
+      saveLabStore(store);
+      render();
+    });
+  }
+
+  function renderHome() {
+    const doneKeys = Object.keys(sessionData);
+    const moodHtml = MOOD_TAGS.map((m) => `
+      <button class="mood-chip ${moodTag === m ? 'selected' : ''}" data-mood="${m}" type="button">${m}</button>`).join('');
+
+    const cardsHtml = EXPERIMENTS.map((exp) => {
+      const done = Boolean(sessionData[exp.id]);
+      return `
+        <button class="exp-hub-card ${done ? 'done' : ''}" data-exp="${exp.id}" type="button">
+          <div class="exp-hub-top">
+            ${renderExperimentGlyph(exp.id)}
+            <span class="${done ? 'exp-done-dot' : 'exp-num'}">${done ? 'DONE ✓' : `${exp.num} · ${exp.duration}`}</span>
+          </div>
+          <h3 class="exp-hub-title">${exp.title}</h3>
+          <p class="exp-hub-sub">${exp.subtitle}</p>
+        </button>`;
+    }).join('');
+
+    root.innerHTML = `
+      ${renderHeader()}
+      <section class="hero-card">
+        <div class="hero-kicker">No questionnaires · Real behavior only</div>
+        <h1 class="hero-title">See how you actually decide when money, odds, and seconds are on the line.</h1>
+        <p class="hero-sub">Six short, grounded behavioral experiments inspired by cognitive science — risk pumping, shifting rewards, sunk-cost traps, repeated trust, impulse braking, and real-time waiting. Everything runs locally on your machine with zero tracking.</p>
+        <div class="mood-row">
+          <span class="mood-label">Current state:</span>
+          ${moodHtml}
+        </div>
+        <div class="hero-ctas">
+          <button class="btn-primary" id="btn-start-full" type="button">Start Full 6-Experiment Lab (~5 min)</button>
+          ${doneKeys.length > 0
+            ? `<button class="btn-secondary" id="btn-view-current" type="button">Build Blueprint (${doneKeys.length}/6 done)</button>`
+            : ''}
+          ${store.sessions.length > 0
+            ? `<button class="btn-secondary" id="btn-open-history" type="button">Past Sessions (${store.sessions.length})</button>`
+            : ''}
+        </div>
+      </section>
+      <section class="exp-grid" aria-label="Experiments">${cardsHtml}</section>`;
+
+    wireHeader();
+    root.querySelectorAll('.mood-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        moodTag = btn.dataset.mood;
+        sound.playClick();
+        render();
+      });
+    });
+    root.querySelector('#btn-start-full')?.addEventListener('click', startFullLab);
+    root.querySelector('#btn-view-current')?.addEventListener('click', () => finalizeBlueprint(doneKeys.length >= 6));
+    root.querySelector('#btn-open-history')?.addEventListener('click', () => navigate('HISTORY'));
+    root.querySelectorAll('.exp-hub-card').forEach((btn) => {
+      btn.addEventListener('click', () => startExperiment(btn.dataset.exp, false));
+    });
+  }
+
+  function renderExperiment() {
+    const expIdx = EXPERIMENTS.findIndex((e) => e.id === activeExpId);
+    const exp = EXPERIMENTS[expIdx] || EXPERIMENTS[0];
+    const segs = EXPERIMENTS.map((e, i) => {
+      const cls = i === expIdx ? 'current' : sessionData[e.id] ? 'done' : '';
+      return `<div class="step-seg ${cls}" title="${e.title}"></div>`;
+    }).join('');
+
+    root.innerHTML = `
+      ${renderHeader()}
+      <div class="stage-shell">
+        <div class="stepper" aria-label="Progress">${segs}</div>
+        <section class="stage-card">
+          <div class="stage-head">
+            <div>
+              <div class="hero-kicker">Experiment ${exp.num} / 06 · ${exp.duration}</div>
+              <h2 class="stage-title">${exp.title}</h2>
+              <p class="stage-brief">${exp.briefing}</p>
+            </div>
+            <button class="nav-pill" id="btn-exit-exp" type="button">Exit to Hub</button>
+          </div>
+          <div id="exp-mount"></div>
+        </section>
+      </div>`;
+
+    wireHeader();
+    root.querySelector('#btn-exit-exp')?.addEventListener('click', () => navigate('HOME'));
+
+    const mountEl = root.querySelector('#exp-mount');
+    expCleanup = mountExperiment(exp.id, mountEl, {
+      sound,
+      onComplete: (payload) => {
+        sessionData[exp.id] = payload;
+        unmountActiveExp();
+
+        if (fullRunMode && expIdx + 1 < EXPERIMENTS.length) {
+          activeExpId = EXPERIMENTS[expIdx + 1].id;
+          render();
+        } else if (fullRunMode) {
+          finalizeBlueprint(true);
+        } else {
+          const allDone = Object.keys(sessionData).length === EXPERIMENTS.length;
+          finalizeBlueprint(allDone);
+        }
+      },
+    });
+  }
+
+  function renderBlueprint() {
+    const bp = activeBlueprint || buildBlueprint(sessionData, moodTag);
+    const compareCandidates = store.sessions.filter((s) => s.id !== activeSessionId);
+    const comparedRecord = compareCandidates.find((s) => s.id === compareSessionId) || null;
+    const compareAxes = comparedRecord ? comparedRecord.blueprint.axes : null;
+
+    const optionsHtml = compareCandidates.map((s) => {
+      const label = `${s.timestamp.slice(0, 10)} · ${s.moodTag} · ${s.blueprint.archetype.title}`;
+      return `<option value="${s.id}" ${s.id === compareSessionId ? 'selected' : ''}>${label}</option>`;
+    }).join('');
+
+    const spectrumHtml = bp.axes.map((ax, i) => renderAxisSpectrum(ax, compareAxes ? compareAxes[i] : null)).join('');
+    const obsHtml = bp.observations.map((o) => `<div class="obs-item"><strong>${o.title}:</strong> ${o.text}</div>`).join('');
+    const strHtml = bp.strengths.map((s) => `<li>${s}</li>`).join('');
+    const blindHtml = bp.blindspots.map((b) => `<li>${b}</li>`).join('');
+    const refHtml = bp.reflections.map((r) => `<div class="reflect-item">${r}</div>`).join('');
+
+    root.innerHTML = `
+      ${renderHeader()}
+      <section class="blueprint-hero">
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="hero-kicker">Decision Blueprint · ${bp.completedCount}/6 Experiments · Mood: ${bp.moodTag}</div>
+          <h1 class="hero-title">${bp.archetype.title}</h1>
+          <p class="hero-sub">${bp.archetype.tagline}</p>
+          <div class="hero-ctas" style="margin-top:6px">
+            <button class="btn-primary" id="bp-copy-md" type="button">${mlIsNativeAndroid() ? 'Share Blueprint' : 'Copy Markdown'}</button>
+            <button class="btn-secondary" id="bp-dl-json" type="button">${mlIsNativeAndroid() ? 'Share JSON' : 'Download JSON'}</button>
+            <button class="btn-secondary" id="bp-home" type="button">${bp.completedCount < 6 ? 'Finish Remaining' : 'Run Again'}</button>
+          </div>
+          ${compareCandidates.length > 0
+            ? `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px">
+                 <label for="compare-picker" class="mood-label">Compare vs:</label>
+                 <select id="compare-picker" class="compare-select">
+                   <option value="">None</option>
+                   ${optionsHtml}
+                 </select>
+               </div>`
+            : ''}
+        </div>
+        <div class="radar-wrap">
+          ${renderRadarChart(bp.axes, compareAxes, 340)}
+          <div class="radar-legend">
+            <span><i class="legend-swatch" style="background:#2dd4bf"></i>This session</span>
+            ${compareAxes ? `<span><i class="legend-swatch" style="background:#f59e0b"></i>${comparedRecord.timestamp.slice(0, 10)} (${comparedRecord.moodTag})</span>` : ''}
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-card">
+        <h2 class="panel-title">6-Axis Behavioral Spectrum</h2>
+        <div class="spectrum-list">${spectrumHtml}</div>
+      </section>
+
+      <div class="two-col">
+        <section class="panel-card">
+          <h2 class="panel-title">Strengths Observed</h2>
+          <ul class="clean-list">${strHtml}</ul>
+        </section>
+        <section class="panel-card">
+          <h2 class="panel-title" style="color:var(--amber)">Honest Watch-Outs</h2>
+          <ul class="clean-list">${blindHtml}</ul>
+        </section>
+      </div>
+
+      <section class="panel-card">
+        <h2 class="panel-title">Evidence From Your Actions</h2>
+        <div style="display:flex;flex-direction:column;gap:8px">${obsHtml || '<div class="muted-small">Complete experiments to populate observations.</div>'}</div>
+      </section>
+
+      <section class="panel-card">
+        <h2 class="panel-title" style="color:var(--violet)">Questions Worth Sitting With</h2>
+        <div style="display:flex;flex-direction:column;gap:8px">${refHtml}</div>
+      </section>`;
+
+    wireHeader();
+    root.querySelector('#bp-home')?.addEventListener('click', () => navigate('HOME'));
+    root.querySelector('#compare-picker')?.addEventListener('change', (e) => {
+      compareSessionId = e.target.value;
+      render();
+    });
+    root.querySelector('#bp-copy-md')?.addEventListener('click', async () => {
+      const md = formatBlueprintMarkdown(bp, new Date().toISOString(), bp.moodTag);
+      if (mlIsNativeAndroid()) {
+        const mode = mlShareOrDownload('MIRRORLAB Decision Blueprint', md, `mirrorlab-blueprint-${new Date().toISOString().slice(0, 10)}.md`, 'text/markdown');
+        showToast(mode === 'shared' ? 'Opened Android Share Sheet.' : 'Saved Markdown blueprint.');
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(md);
+        showToast('Copied Markdown blueprint to clipboard.');
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = md;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('Copied Markdown blueprint.');
+      }
+    });
+    root.querySelector('#bp-dl-json')?.addEventListener('click', () => {
+      const payload = JSON.stringify({ exportedAt: new Date().toISOString(), blueprint: bp }, null, 2);
+      const mode = mlShareOrDownload(
+        'MIRRORLAB JSON Export',
+        payload,
+        `mirrorlab-blueprint-${new Date().toISOString().slice(0, 10)}.json`,
+        'application/json',
+      );
+      showToast(mode === 'shared' ? 'Opened Android Share Sheet.' : 'Downloaded JSON blueprint.');
+    });
+  }
+
+  function renderHistory() {
+    const rowsHtml = store.sessions.map((s) => `
+      <div class="history-row">
+        <div>
+          <div style="font-weight:800">${s.blueprint.archetype.title} <span class="muted-small">· ${s.moodTag}</span></div>
+          <div class="muted-small">${s.timestamp.replace('T', ' ').slice(0, 16)} · ${s.blueprint.completedCount}/6 experiments</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn-secondary" data-open="${s.id}" type="button">View</button>
+          <button class="btn-danger" data-del="${s.id}" type="button">Delete</button>
+        </div>
+      </div>`).join('');
+
+    root.innerHTML = `
+      ${renderHeader()}
+      <section class="panel-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+          <h2 class="panel-title">Saved Sessions (Local Only)</h2>
+          <button class="btn-primary" id="hist-new" type="button">New Full Lab</button>
+        </div>
+        <div class="history-list">
+          ${rowsHtml || '<p class="hero-sub">No completed sessions saved yet. Complete a full 6-experiment lab to store a snapshot and compare over time.</p>'}
+        </div>
+      </section>`;
+
+    wireHeader();
+    root.querySelector('#hist-new')?.addEventListener('click', startFullLab);
+    root.querySelectorAll('button[data-open]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const rec = store.sessions.find((s) => s.id === btn.dataset.open);
+        if (!rec) return;
+        activeBlueprint = rec.blueprint;
+        activeSessionId = rec.id;
+        compareSessionId = '';
+        navigate('BLUEPRINT');
+      });
+    });
+    root.querySelectorAll('button[data-del]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        store.sessions = store.sessions.filter((s) => s.id !== btn.dataset.del);
+        saveLabStore(store);
+        if (activeSessionId === btn.dataset.del) {
+          activeSessionId = null;
+          activeBlueprint = null;
+        }
+        render();
+      });
+    });
+  }
+
+  function render() {
+    if (view === 'HOME') renderHome();
+    else if (view === 'EXPERIMENT') renderExperiment();
+    else if (view === 'BLUEPRINT') renderBlueprint();
+    else renderHistory();
+  }
+
+  render();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initMirrorLab);
+} else {
+  initMirrorLab();
+}
+
+})();
+
+</script>
+</body>
+</html>

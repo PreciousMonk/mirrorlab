@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer radar hexagon -->
+    <path
+        android:fillColor="#13252A"
+        android:fillAlpha="0.85"
+        android:pathData="M54,26L78.2,40V68L54,82L29.8,68V40Z"
+        android:strokeWidth="3.2"
+        android:strokeColor="#2DD4BF"
+        android:strokeLineJoin="round" />
+    <!-- Inner behavioral polygon -->
+    <path
+        android:fillColor="#2DD4BF"
+        android:fillAlpha="0.28"
+        android:pathData="M54,36L68,48L62,67L42,63L40,45Z"
+        android:strokeWidth="2.4"
+        android:strokeColor="#F1EFE9"
+        android:strokeLineJoin="round" />
+    <!-- Axis divider -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,26V82"
+        android:strokeWidth="1.4"
+        android:strokeColor="#2DD4BF"
+        android:strokeAlpha="0.55" />
+    <!-- Core dot -->
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M54,50a4,4 0 1,0 0,8a4,4 0 1,0 0,-8" />
+</vector>

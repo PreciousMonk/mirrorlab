@@ -1,0 +1,19 @@
+# Android signing & local config (NEVER commit!)
+android/keystore/
+*.jks
+*.keystore
+keystore.properties
+android/local.properties
+
+# Gradle & Android build outputs
+android/.gradle/
+android/build/
+android/app/build/
+
+# Release binaries (uploaded to GitHub Releases instead)
+dist/*.apk
+
+# Node / OS clutter
+node_modules/
+.DS_Store
+Thumbs.db

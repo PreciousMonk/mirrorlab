@@ -1,0 +1,11 @@
+{
+  "name": "mirrorlab",
+  "version": "1.0.0",
+  "description": "100% offline behavioral self-discovery arcade measuring real decisions",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/profiler.test.mjs",
+    "build": "node scripts/build-standalone.mjs",
+    "start": "node server.mjs"
+  }
+}
